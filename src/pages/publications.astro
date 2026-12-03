@@ -30,6 +30,11 @@ const formatAuthors = (authors: string[]) => {
   return authors.slice(0, 3).join(', ') + ', … ' + authors[authors.length - 1];
 };
 
+const SURNAME_PARTICLES = new Set([
+  'al', 'da', 'de', 'del', 'della', 'den', 'der', 'di', 'dos', 'du',
+  'el', 'la', 'le', 'st', 'st.', 'ter', 'van', 'von',
+]);
+
 /* Format an author name as APA: "Forename Surname" -> "Surname, F.".
    Names that already contain a comma (e.g. "den Dulk, L.") are kept as-is. */
 const toApaName = (name: string): string => {
@@ -40,7 +45,11 @@ const toApaName = (name: string): string => {
     return trimmed.replace(/\s+/g, ' ').replace(/,\s*&/, ', &');
   }
   const parts = trimmed.split(/\s+/);
-  const last = parts.pop()!;
+  const surnameParts = [parts.pop()!];
+  while (parts.length > 1 && SURNAME_PARTICLES.has(parts[parts.length - 1].toLowerCase())) {
+    surnameParts.unshift(parts.pop()!);
+  }
+  const last = surnameParts.join(' ');
   const initials = parts
     .map((p) => p.replace(/\./g, ''))
     .filter(Boolean)

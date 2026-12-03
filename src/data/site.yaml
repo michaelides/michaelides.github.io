@@ -30,7 +30,7 @@ office:
   postcode: Norwich, NR4 7TJ
 
 # Last site-wide content update (YYYY-MM-DD). Bump when meaningful changes ship.
-lastUpdated: '2026-09-08'
+lastUpdated: '2026-12-03'
 
 # PhD recruitment status. `phdStatus` drives the indicator dot and highlighting;
 # the two strings are the only place this wording lives.
