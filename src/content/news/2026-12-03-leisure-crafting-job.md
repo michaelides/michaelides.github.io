@@ -7,13 +7,13 @@ venue: 'Journal of Organizational Behavior'
 external: 'https://doi.org/10.1002/job.70136'
 ---
 
-Our new paper, *When One's Leisure Positively Transforms Others: An Actor–Partner
-Interdependence Model of Actor Leisure Crafting and Partner Work Creativity*, is now out
-in *Journal of Organizational Behavior*, co-authored with Paraskevas Petrou, Elissa El
-Khawli, and Alexander B. Hamrick.
+Our new paper, [*When One's Leisure Positively Transforms Others: An Actor–Partner
+Interdependence Model of Actor Leisure Crafting and Partner Work
+Creativity*](https://doi.org/10.1002/job.70136), is now out in *Journal of Organizational
+Behavior*, co-authored with Paraskevas Petrou, Elissa El Khawli, and Alexander B. Hamrick.
 
 Earlier work on leisure crafting — including [our *Human Relations* intervention
-study](/news/2026-05-12-leisure-crafting-hr/) — focused on what crafting your free time
+study](https://doi.org/10.1177/00187267251407641) — focused on what crafting your free time
 does for your own work. Here we asked whether those benefits carry across to someone else.
 Using a Bayesian actor–partner interdependence model with data from 257 dual-earner
 couples, we tested whether one partner's leisure crafting crosses over to the other's
@@ -22,4 +22,4 @@ positive leisure experiences strengthens the effect.
 
 The data supported the cognitive flexibility pathway, particularly when actors shared
 their positive leisure experiences with their partner, but not the positive mood pathway.
-The paper is open access via the journal or via the DOI above.
+The paper is open access via the journal ([doi:10.1002/job.70136](https://doi.org/10.1002/job.70136)).
