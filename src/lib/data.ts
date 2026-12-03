@@ -38,10 +38,17 @@ const SiteSchema = z.object({
   defaultNewsType: z.string(),
 });
 
+const IsoDate = z.union([
+  z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, 'expected YYYY, YYYY-MM, or YYYY-MM-DD'),
+  z.date().transform((d) => d.toISOString().slice(0, 10)),
+]);
+
 const PublicationSchema = z.object({
   id: z.string(),
   authors: z.array(z.string()),
   year: z.number().int().min(1900).max(2100),
+  /** Optional ISO date (YYYY-MM-DD or YYYY-MM) for reverse-chronological sorting within a year. */
+  date: IsoDate.nullable().optional(),
   title: z.string().min(1),
   venue: z.string().nullable(),
   /** Volume/issue/pages, kept separate from the venue so it is not italicised. */

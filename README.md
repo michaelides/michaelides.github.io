@@ -53,6 +53,7 @@ Each entry:
     - George Michaelides
     - Karen Niven
   year: 2024               # integer
+  date: '2024-06-12'       # optional YYYY-MM-DD (or YYYY-MM); sorts newest first within each year
   title: A dual-process model of the effects of boundary segmentation…
   venue: Journal of Occupational and Organizational Psychology   # journal/book name ONLY
   biblio: 97(4), 1502-1525 # volume/issue/pages — kept separate so it is not italicised

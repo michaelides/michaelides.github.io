@@ -129,6 +129,7 @@ function mapWork(work) {
   const doi = stripDoi(work.doi);
 
   const year = work.publication_year || null;
+  const date = work.publication_date || null;
   const title = (work.title || work.display_name || '').trim();
 
   const firstAuthor = authors[0]?.split(',')[0]?.toLowerCase() || 'work';
@@ -138,6 +139,7 @@ function mapWork(work) {
     id,
     authors,
     year,
+    date,
     title,
     venue,
     biblio: null,
@@ -189,8 +191,11 @@ function preserveCuratedFields(incoming, existing) {
     // Preserve curated fields if they exist.
     // `venue` and `biblio` are hand-corrected (OpenAlex often reports a repository
     // or a venue string with volume/pages baked in), so a prior value always wins.
+    const priorDate =
+      prior.date instanceof Date ? prior.date.toISOString().slice(0, 10) : prior.date;
     return {
       ...entry,
+      date: priorDate ?? entry.date ?? null,
       venue: prior.venue ?? entry.venue,
       biblio: prior.biblio ?? null,
       award: prior.award ?? entry.award,
@@ -216,6 +221,7 @@ function emitHeader(count) {
     '#   id:        unique slug',
     '#   authors:   list of names as published (Surname, F.)',
     '#   year:      integer',
+    '#   date:      optional ISO date (YYYY-MM-DD or YYYY-MM), newest first within year',
     '#   title:     paper title',
     '#   venue:     journal or book title (no volume/issue/pages)',
     '#   biblio:    volume/issue/pages, e.g. "97(4), 1502-1525"',
@@ -243,16 +249,19 @@ async function main() {
 
   const mapped = works.map(mapWork).filter((w) => w.year);
 
-  // Sort newest first; tiebreak on title
-  mapped.sort((a, b) => {
-    if (a.year !== b.year) return b.year - a.year;
-    return (a.title || '').localeCompare(b.title || '');
-  });
-
   const existing = loadExisting();
   console.log(`Existing entries in publications.yaml: ${existing.length}`);
 
   const merged = preserveCuratedFields(mapped, existing);
+
+  // Sort newest first: year desc, then date desc (dated before undated), then title asc
+  merged.sort((a, b) => {
+    if (a.year !== b.year) return b.year - a.year;
+    if (a.date && b.date && a.date !== b.date) return b.date > a.date ? 1 : -1;
+    if (a.date && !b.date) return -1;
+    if (!a.date && b.date) return 1;
+    return (a.title || '').localeCompare(b.title || '');
+  });
 
   const header = emitHeader(merged.length);
   const body = yaml.dump(merged, { lineWidth: 100, noRefs: true, sortKeys: false });

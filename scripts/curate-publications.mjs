@@ -153,10 +153,15 @@ function main() {
 
   const curated = curate(deduped);
 
-  // Re-sort newest first
+  // Re-sort newest first: year desc, then date desc (preserving YAML order when undated/tied)
   curated.sort((a, b) => {
     if (a.year !== b.year) return b.year - a.year;
-    return (a.title || '').localeCompare(b.title || '');
+    const da = a.date instanceof Date ? a.date.toISOString().slice(0, 10) : a.date;
+    const db = b.date instanceof Date ? b.date.toISOString().slice(0, 10) : b.date;
+    if (da && db && da !== db) return db > da ? 1 : -1;
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return 0;
   });
 
   // Backup

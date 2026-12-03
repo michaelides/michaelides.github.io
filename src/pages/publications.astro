@@ -3,14 +3,21 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import { site, publications } from '~/lib/data';
 import { normaliseSearch } from '~/lib/format';
 
-/* Group by year, newest first; sort within year alphabetically by title */
+/* Group by year, newest first. Within each year, sort chronologically by `date`
+   descending (most recent first), preserving publications.yaml order when dates
+   are absent or equal. */
 const byYear = new Map<number, typeof publications>();
 for (const p of publications) {
   if (!byYear.has(p.year)) byYear.set(p.year, []);
   byYear.get(p.year)!.push(p);
 }
 for (const arr of byYear.values()) {
-  arr.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  arr.sort((a, b) => {
+    if (a.date && b.date) return b.date > a.date ? 1 : b.date < a.date ? -1 : 0;
+    if (a.date) return -1;
+    if (b.date) return 1;
+    return 0;
+  });
 }
 const years = [...byYear.keys()].sort((a, b) => b - a);
 
@@ -94,7 +101,7 @@ const worksJsonLd = publications
     '@type': 'ScholarlyArticle',
     name: p.title,
     author: (p.authors || []).map((a) => ({ '@type': 'Person', name: a })),
-    datePublished: String(p.year),
+    datePublished: p.date ?? String(p.year),
     isPartOf: p.venue ? { '@type': 'Periodical', name: p.venue } : undefined,
     identifier: p.doi ? `https://doi.org/${p.doi}` : undefined,
   }));
