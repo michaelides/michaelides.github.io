@@ -58,6 +58,11 @@ const selected = [
 ];
 
 const publicationCount = publications.length;
+const pdfByDoi = new Map(
+  publications
+    .filter((p) => p.doi && p.pdf)
+    .map((p) => [p.doi!.toLowerCase(), p.pdf!]),
+);
 
 /* JSON-LD: same Person as BaseLayout, plus the works collection */
 const worksJsonLd = selected.map((s) => ({
@@ -263,30 +268,47 @@ const worksJsonLd = selected.map((s) => ({
     </p>
 
     <ol class="selected">
-      {selected.map((paper, i) => (
-        <li class="selected__item reveal">
-          <div class="selected__num">{String(i + 1).padStart(2, '0')}</div>
-          <div class="selected__body">
-            <p class="selected__cite">
-              {paper.authors} ({paper.year}).{' '}
-              <em class="selected__title">{paper.title}</em>.{' '}
-              <span class="selected__venue">{paper.venue}</span>.
-              {paper.doi && (
-                <>
-                  {' '}
-                  <a href={`https://doi.org/${paper.doi}`} class="selected__doi" rel="noopener">
-                    doi:{paper.doi}
-                  </a>
-                </>
-              )}
-            </p>
-            <p class="selected__gloss">{paper.gloss}</p>
-            <div class="selected__tags">
-              {paper.award && <span class="badge">{paper.award}</span>}
+      {selected.map((paper, i) => {
+        const pdf = paper.doi ? pdfByDoi.get(paper.doi.toLowerCase()) : undefined;
+        return (
+          <li class="selected__item reveal">
+            <div class="selected__num">{String(i + 1).padStart(2, '0')}</div>
+            <div class="selected__body">
+              <p class="selected__cite">
+                {paper.authors} ({paper.year}).{' '}
+                <em class="selected__title">{paper.title}</em>.{' '}
+                <span class="selected__venue">{paper.venue}</span>.
+                {paper.doi && (
+                  <>
+                    {' '}
+                    <a href={`https://doi.org/${paper.doi}`} class="selected__doi" rel="noopener">
+                      doi:{paper.doi}
+                    </a>
+                  </>
+                )}
+                {pdf && (
+                  <>
+                    {' '}
+                    <a
+                      href={pdf}
+                      class="selected__pdf"
+                      rel="noopener"
+                      target="_blank"
+                      aria-label={`PDF of “${paper.title}” (opens in a new tab)`}
+                    >
+                      PDF
+                    </a>
+                  </>
+                )}
+              </p>
+              <p class="selected__gloss">{paper.gloss}</p>
+              <div class="selected__tags">
+                {paper.award && <span class="badge">{paper.award}</span>}
+              </div>
             </div>
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ol>
 
     <p class="selected__more">
@@ -760,6 +782,12 @@ const worksJsonLd = selected.map((s) => ({
     word-break: break-all;
   }
   .selected__doi:hover { color: var(--colour-accent); }
+  .selected__pdf {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--colour-accent);
+    margin-left: 0.5em;
+  }
 
   .selected__gloss {
     font-family: var(--font-display);

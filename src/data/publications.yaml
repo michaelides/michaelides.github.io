@@ -12,7 +12,7 @@
   type: article
   doi: 10.1002/job.70136
   url: https://doi.org/10.1002/job.70136
-  pdf: null
+  pdf: https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/job.70136
   award: null
   role: last
 - id: 2026-duncan-maguire-beyond-jingle-jangle-fallacies-theoretical-integr
@@ -64,7 +64,7 @@
   type: article
   doi: null
   url: https://research-portal.uea.ac.uk/en/publications/generalizability-theory-an-explanation-tutorial-systematic-review/
-  pdf: null
+  pdf: https://eprints.whiterose.ac.uk/id/eprint/247595/2/MSS%20ORM%20R2.pdf
   award: null
   role: middle
 - id: 2026-garayeva-the-performativity-of-positivity-in-organisations-a-qual
@@ -112,7 +112,7 @@
   type: article
   doi: 10.1002/bse.71267
   url: https://doi.org/10.1002/bse.71267
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/103781/3/Bus_Strat_Env_-_2026_-_Maguire_-_Microfoundations_of_Environmental_Strategy_How_Support_and_Climate_Influence_Proximal.pdf
   award: null
   role: middle
 - id: 2026-shafag-garayeva-impose-and-ill-pose-a-vignette-experiment-exami
@@ -129,7 +129,7 @@
   type: article
   doi: 10.1007/s12144-026-09645-x
   url: https://doi.org/10.1007/s12144-026-09645-x
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/103412/7/s12144-026-09645-x.pdf
   award: null
   role: middle
 - id: 2026-a-pietrusz-the-effect-of-corticosteroids-on-pulmonary-function-i
@@ -161,7 +161,7 @@
   type: article
   doi: 10.1002/mus.70312
   url: https://doi.org/10.1002/mus.70312
-  pdf: null
+  pdf: https://europepmc.org/api/getPdf?pmcid=PMC13471916
   award: null
   role: middle
 - id: 2026-jackson-reflecting-on-context-in-returntowork-wellbeing-perceptions
@@ -228,7 +228,7 @@
   type: article
   doi: 10.1177/00187267251407641
   url: https://doi.org/10.1177/00187267251407641
-  pdf: null
+  pdf: https://pure.eur.nl/ws/portalfiles/portal/219859000/petrou_et_al_2026.pdf
   award: null
   role: last
 - id: 2026-evie-michailidis-daily-workplace-embitterment-and-work-related-ru
@@ -245,7 +245,7 @@
   type: article
   doi: 10.1080/02678373.2025.2484761
   url: https://doi.org/10.1080/02678373.2025.2484761
-  pdf: null
+  pdf: https://www.tandfonline.com/doi/pdf/10.1080/02678373.2025.2484761
   award: null
   role: last
 - id: 2025-duncan-j-r-jackson-the-expert-assessor-perspective-on-assessment-
@@ -261,7 +261,7 @@
   type: article
   doi: 10.1080/08959285.2024.2428190
   url: https://doi.org/10.1080/08959285.2024.2428190
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/97586/7/The_Expert_Assessor_Perspective_on_Assessment_Center_Taxonomies.pdf
   award: null
   role: middle
 - id: 2025-duncan-maguire-the-goal-proximity-of-employee-green-behaviour-val
@@ -276,7 +276,7 @@
   type: article
   doi: 10.1016/j.jenvman.2025.126877
   url: https://doi.org/10.1016/j.jenvman.2025.126877
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/100212/1/Goal_Proxmity_EGB_scale_AAM.pdf
   award: null
   role: middle
 - id: 2025-jackson-pdw-advancing-organizational-research-and-practice-with-gen
@@ -369,7 +369,7 @@
   type: article
   doi: 10.1111/joop.12526
   url: https://doi.org/10.1111/joop.12526
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/95599/7/J_Occupat_Organ_Psyc_2024_Michaelides_A_dual_process_model_of_the_effects_of_boundary_segmentation_on_work_nonwork.pdf
   award: null
   role: first
 - id: 2024-duncan-maguire-how-can-you-change-sustainability-behaviours-in-yo
@@ -402,7 +402,7 @@
   type: article
   doi: 10.1177/0734371x231155794
   url: https://doi.org/10.1177/0734371x231155794
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/90255/1/Mindfulness_paper_FP.pdf
   award: Best Paper Award 2024
   role: middle
 - id: 2024-charles-e-lance-on-states-and-traits-in-work-family-research
@@ -421,7 +421,7 @@
   type: article
   doi: 10.1080/08959285.2024.2366225
   url: https://doi.org/10.1080/08959285.2024.2366225
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/95583/1/On_States_and_Traits_in_Work_Family_Conflict.pdf
   award: null
   role: middle
 - id: 2024-jasmeet-singh-the-effects-of-individual-and-team-resilience-on-ps
@@ -440,7 +440,7 @@
   type: article
   doi: 10.1007/s12144-024-06861-1
   url: https://doi.org/10.1007/s12144-024-06861-1
-  pdf: null
+  pdf: https://link.springer.com/content/pdf/10.1007/s12144-024-06861-1.pdf
   award: null
   role: middle
 - id: 2024-duncan-jr-jackson-well-being-and-empowerment-perceptions-in-a-sud
@@ -456,7 +456,7 @@
   type: article
   doi: 10.1016/j.jvb.2024.104000
   url: https://doi.org/10.1016/j.jvb.2024.104000
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/95148/1/Jackson_etal_2024_JVB.pdf
   award: null
   role: middle
 - id: 2024-garayeva-they-almost-force-positive-thinking-on-you-practices-and-c
@@ -583,7 +583,7 @@
   type: article
   doi: null
   url: null
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/84936/1/Scope_of_G_Theory_Full_Paper_Unmasked_NZJP_accepted.pdf
   award: null
   role: middle
 - id: 2023-olga-tregaskis-organizational-change-towards-sustainability
@@ -726,7 +726,7 @@
   type: article
   doi: 10.3390/ijerph19137622
   url: https://doi.org/10.3390/ijerph19137622
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/85745/7/ijerph_19_07622.pdf
   award: null
   role: last
 - id: 2022-maria-karanika-murray-curvilinear-relationships-between-age-and-j
@@ -744,7 +744,7 @@
   type: article
   doi: 10.1093/workar/waac006
   url: https://doi.org/10.1093/workar/waac006
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/83069/7/KaranikaMurray_etal_2024_WAaR.pdf
   award: null
   role: middle
 - id: 2022-james-graham-pathways-and-tensions-in-zero-carbon-transition-a-re
@@ -779,7 +779,7 @@
   type: article
   doi: 10.1111/joop.12398
   url: https://doi.org/10.1111/joop.12398
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/85138/7/J_Occupat_Organ_Psyc_2022_Jackson_Reliability_in_assessment_centres_depends_on_general_and_exercise_performance_.pdf
   award: null
   role: middle
 - id: 2022-stephen-wood-satisfaction-with-ones-job-and-working-at-home-in-th
@@ -798,7 +798,7 @@
   type: article
   doi: 10.1111/apps.12440
   url: https://doi.org/10.1111/apps.12440
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/89170/7/Applied_Psychology_2022_Wood_Satisfaction_with_one_s_job_and_working_at_home_in_the_COVID_19_pandemic_A_two_wave.pdf
   award: null
   role: middle
 - id: 2022-duncan-jackson-uncertainty-about-rater-variance-and-small-dimensi
@@ -818,7 +818,7 @@
   type: article
   doi: 10.1080/08959285.2022.2111433
   url: https://doi.org/10.1080/08959285.2022.2111433
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/87080/1/MSS_Supervisor_Performance_Ratings_Accepted.pdf
   award: null
   role: middle
 - id: 2022-stephen-wood-uncertainty-and-well-being-amongst-homeworkers-in-th
@@ -835,7 +835,7 @@
   type: article
   doi: 10.3390/ijerph191610435
   url: https://doi.org/10.3390/ijerph191610435
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/87537/1/Uncertainty_WB_2022.pdf
   award: null
   role: middle
 - id: 2022-michaelides-a-dual-process-theory-of-worknonwork-segmentation-trade
@@ -928,7 +928,7 @@
   type: article
   doi: 10.53841/bpswlb.2021.1.5.9
   url: https://doi.org/10.53841/bpswlb.2021.1.5.9
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/80640/1/Accepted_Manuscript.pdf
   award: null
   role: last
 - id: 2021-stephen-james-wood-homeworking-well-being-and-the-covid-19-pandem
@@ -946,7 +946,7 @@
   type: article
   doi: 10.3390/ijerph18147575
   url: https://doi.org/10.3390/ijerph18147575
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/80361/7/ijerph_18_07575_v2.pdf
   award: null
   role: middle
 - id: 2021-alessia-damato-testing-the-homogeneity-hypothesis-of-personality-
@@ -961,7 +961,7 @@
   type: article
   doi: 10.1111/emre.12425
   url: https://doi.org/10.1111/emre.12425
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/77561/1/Accepted_Manuscript.pdf
   award: null
   role: last
 - id: 2021-michaelides-uncertainty-wellbeing-and-cognitive-stress-in-the-covid
@@ -1021,7 +1021,7 @@
   type: article
   doi: 10.1002/hrm.22008
   url: https://doi.org/10.1002/hrm.22008
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/74239/2/Accepted_Manuscript.pdf
   award: null
   role: middle
 - id: 2020-nadine-joelle-mellor-social-support-as-protective-factor-of-the-e
@@ -1039,7 +1039,7 @@
   type: article
   doi: 10.1108/ijwhm-12-2019-0159
   url: https://doi.org/10.1108/ijwhm-12-2019-0159
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/75139/1/Accepted_manuscript.pdf
   award: null
   role: middle
 - id: 2020-duncan-j-r-jackson-the-implications-of-unconfounding-multisource-
@@ -1056,7 +1056,7 @@
   type: article
   doi: 10.1037/apl0000434
   url: https://doi.org/10.1037/apl0000434
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/71798/1/UnconfoundingRatings2019.pdf
   award: null
   role: middle
 - id: 2020-michaelides-the-dynamics-of-affect-regulation-how-demands-and-resou
@@ -1162,7 +1162,7 @@
   type: article
   doi: 10.1111/joop.12266
   url: https://doi.org/10.1111/joop.12266
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/70324/4/Published_Manuscript.pdf
   award: null
   role: middle
 - id: 2019-michaelides-bayesian-multilevel-vector-autoregressive-models-for-th
@@ -1243,7 +1243,7 @@
   type: article
   doi: 10.1007/s00467-017-3772-7
   url: https://doi.org/10.1007/s00467-017-3772-7
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/70237/1/Published_Version.pdf
   award: null
   role: middle
 - id: 2018-chiotis-crossover-of-work-engagement-investigating-the-potential-mo
@@ -1303,7 +1303,7 @@
   type: article
   doi: 10.1108/joepp-02-2017-0012
   url: https://doi.org/10.1108/joepp-02-2017-0012
-  pdf: null
+  pdf: https://ueaeprints.uea.ac.uk/id/eprint/70252/1/Accepted_Manuscript.pdf
   award: null
   role: middle
 - id: 2017-kelleher-the-role-of-selfregulation-and-the-future-time-perspective
@@ -1365,7 +1365,7 @@
   type: article
   doi: 10.1177/0018726715580866
   url: https://doi.org/10.1177/0018726715580866
-  pdf: null
+  pdf: https://figshare.le.ac.uk/ndownloader/files/18293786
   award: null
   role: last
 - id: 2016-duncan-j-r-jackson-everything-that-you-have-ever-been-told-about-
@@ -1381,7 +1381,7 @@
   type: article
   doi: 10.1037/apl0000102
   url: https://doi.org/10.1037/apl0000102
-  pdf: null
+  pdf: https://kclpure.kcl.ac.uk/ws/files/102384021/Everything_that_you_have_JACKSON_2016_GREEN_AAM.pdf
   award: null
   role: middle
 - id: 2016-stephen-j-wood-occupational-health-diary-measures
@@ -1527,7 +1527,7 @@
   type: article
   doi: 10.1108/joepp-08-2014-0048
   url: https://doi.org/10.1108/joepp-08-2014-0048
-  pdf: null
+  pdf: https://eprints.bbk.ac.uk/id/eprint/14097/1/JOEPP-08-2014-0048.pdf
   award: null
   role: last
 - id: 2015-booth-leadermember-exchange-perceptions-and-differentiation-across
@@ -1564,7 +1564,7 @@
   type: article
   doi: 10.1111/ajt.12859
   url: https://doi.org/10.1111/ajt.12859
-  pdf: null
+  pdf: https://www.amjtransplant.org/article/S1600613522256330/pdf
   award: null
   role: middle
 - id: 2014-wood-job-demands-job-control-and-employee-outcomes-the-moderating-e
@@ -1622,7 +1622,7 @@
   type: article
   doi: 10.1016/j.infsof.2012.10.002
   url: https://doi.org/10.1016/j.infsof.2012.10.002
-  pdf: null
+  pdf: https://figshare.le.ac.uk/ndownloader/files/18237257
   award: null
   role: middle
 - id: 2013-stephen-wood-the-impact-of-fluctuating-workloads-on-well-being-an
@@ -1829,7 +1829,7 @@
   type: article
   doi: 10.1007/s10664-010-9130-z
   url: https://doi.org/10.1007/s10664-010-9130-z
-  pdf: null
+  pdf: https://figshare.le.ac.uk/ndownloader/files/18204440
   award: null
   role: first
 - id: 2010-george-michaelides-symposium-on-the-importance-of-multilevel-appr
