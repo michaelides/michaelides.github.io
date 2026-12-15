@@ -41,3 +41,6 @@ phdStatusNote: I am currently welcoming applications for PhD supervision startin
 
 # Defaults for content collections
 defaultNewsType: note
+
+# Cloudflare Web Analytics site beacon token (32-char hex; set to null to disable)
+cloudflareAnalyticsToken: '06599395ea024ea4b31eaba5a3462018'

@@ -6,8 +6,10 @@ with [Astro](https://astro.build), deployed via GitHub Pages.
 
 Static, self-contained, and dependency-light: a handful of pages, a YAML-driven
 publications list, a Markdown-driven news log, RSS, JSON-LD, a sitemap, and a
-`mailto:` for contact. No analytics, no tracking, no third-party requests at
-runtime — fonts are self-hosted at build time.
+`mailto:` for contact. Uses cookie-free Cloudflare Web Analytics in production
+builds (configured via `cloudflareAnalyticsToken` in `src/data/site.yaml`; set
+to `null` to disable); no cookies or cross-site tracking, and fonts are
+self-hosted at build time.
 
 ---
 
@@ -170,7 +172,7 @@ Two gotchas when editing component styles:
     ├── content.config.ts         # news collection schema
     ├── content/news/*.md
     ├── data/
-    │   ├── site.yaml             # identity, links, office, PhD status
+    │   ├── site.yaml             # identity, links, office, PhD status, analytics token
     │   └── publications.yaml
     ├── layouts/BaseLayout.astro  # head, meta, JSON-LD, fonts, scroll reveals
     ├── components/               # Nav, Footer, Logo, JsonLd

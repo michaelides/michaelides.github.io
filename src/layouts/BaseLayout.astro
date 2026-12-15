@@ -31,6 +31,7 @@ const {
 const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
+const cfAnalyticsToken = import.meta.env.PROD ? site.cloudflareAnalyticsToken : null;
 ---
 
 <!doctype html>
@@ -244,5 +245,14 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
         update();
       }
     </script>
+
+    {cfAnalyticsToken && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
+      ></script>
+    )}
   </body>
 </html>

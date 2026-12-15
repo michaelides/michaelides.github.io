@@ -36,6 +36,11 @@ const SiteSchema = z.object({
   phdStatusLabel: z.string(),
   phdStatusNote: z.string(),
   defaultNewsType: z.string(),
+  cloudflareAnalyticsToken: z
+    .string()
+    .regex(/^[0-9a-f]{32}$/i, 'expected a 32-character hex Cloudflare Web Analytics token')
+    .nullable()
+    .optional(),
 });
 
 const IsoDate = z.union([
