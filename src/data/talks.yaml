@@ -1,0 +1,83 @@
+# Selected invited talks, seminars, and workshops shown on /work-with-me/.
+# Listed newest first; validated by TalkSchema in src/lib/data.ts.
+
+- year: '2026'
+  title: 'Dyadic Studies in Occupational Health Psychology: Best practice guidelines from developing and implementing research ideas to data analyses'
+  type: workshop
+  venue: Post-conference workshop, European Academy of Occupational Health Psychology (EAOHP)
+  location: Helsinki
+  coPresenters: with Carmen Binnewies
+  url: https://michaelides.github.io/apim/
+  urlLabel: Workshop materials
+
+- year: '2026'
+  title: 'If Competency Scores are Unreliable, What Should We Use Instead?'
+  type: talk
+  venue: Division of Occupational Psychology, British Psychological Society
+  location: Online
+  coPresenters: with Duncan Jackson
+  url: null
+  urlLabel: null
+
+- year: '2025'
+  title: An Introduction to Bayesian Generalizability Theory applied to Organizational Data
+  type: workshop
+  venue: Pre-conference workshop, 22nd European Congress of Work and Organizational Psychology (EAWOP)
+  location: Prague
+  coPresenters: with Duncan Jackson
+  url: https://github.com/michaelides/facet/tree/main
+  urlLabel: facet R package
+
+- year: '2024'
+  title: 'Evidence-based competency assessment: Problems and prospects'
+  type: talk
+  venue: King's College London
+  location: London
+  coPresenters: with Duncan Jackson
+  url: null
+  urlLabel: null
+
+- year: '2022'
+  title: 'Where to next with assessment centre scoring?'
+  type: talk
+  venue: Bray–Howard SIOP Foundation Practice Impact Event on Assessment Centres, King's College London
+  location: London
+  coPresenters: with Duncan Jackson
+  url: null
+  urlLabel: null
+
+- year: '2020'
+  title: Homeworking, Uncertainty, the Pandemic and Well-being
+  type: talk
+  venue: ESRC Festival of Social Sciences
+  location: Online
+  coPresenters: null
+  url: null
+  urlLabel: null
+
+- year: '2020'
+  title: Dynamics of Affective Well-Being
+  type: seminar
+  venue: Department of Human Resource Management & Employment Relations, King's College London
+  location: London
+  coPresenters: null
+  url: null
+  urlLabel: null
+
+- year: '2019'
+  title: Evidence that competencies may not be measurable
+  type: workshop
+  venue: Workshop organised in collaboration with the British Psychological Society
+  location: London
+  coPresenters: null
+  url: null
+  urlLabel: null
+
+- year: '2012–2017'
+  title: Multilevel Data Analysis Using R
+  type: workshop
+  venue: Annual workshop, Institute of Child Health, University College London
+  location: London
+  coPresenters: null
+  url: null
+  urlLabel: null

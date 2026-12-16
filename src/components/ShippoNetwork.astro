@@ -1,0 +1,478 @@
+---
+/**
+ * Shippō-tsunagi (七宝繋ぎ) — interlocking open ensō-style arcs framing a
+ * living node-and-edge network.
+ *
+ * Sibling to the About page's ensō + density curve:
+ * - Static initial geometry is rendered directly in HTML so it displays cleanly
+ *   with JavaScript disabled, under prefers-reduced-motion, and when printed.
+ * - Uses only design-system CSS tokens (no hardcoded colours in JS), so light
+ *   and dark themes switch instantaneously.
+ * - Pauses its animation loop whenever off-screen or when the tab is hidden.
+ */
+
+interface NodeDef {
+  x: number;
+  y: number;
+  r: number;
+  group: 'left' | 'bridge' | 'hub' | 'right';
+}
+
+const nodes: NodeDef[] = [
+  // Left crescent
+  { x: 96,  y: 118, r: 2.6, group: 'left' },
+  { x: 124, y: 90,  r: 3.0, group: 'left' },
+  { x: 112, y: 168, r: 2.8, group: 'left' },
+  { x: 140, y: 196, r: 2.5, group: 'left' },
+  // Central vesica overlap (the meeting space)
+  { x: 184, y: 102, r: 3.1, group: 'bridge' },
+  { x: 216, y: 106, r: 3.0, group: 'bridge' },
+  { x: 200, y: 140, r: 4.0, group: 'hub' },
+  { x: 182, y: 174, r: 3.0, group: 'bridge' },
+  { x: 218, y: 172, r: 3.1, group: 'bridge' },
+  // Right crescent
+  { x: 262, y: 88,  r: 2.6, group: 'right' },
+  { x: 296, y: 114, r: 3.0, group: 'right' },
+  { x: 286, y: 168, r: 2.8, group: 'right' },
+  { x: 258, y: 194, r: 2.5, group: 'right' },
+];
+
+interface EdgeDef {
+  a: number;
+  b: number;
+  core: boolean;
+}
+
+const edges: EdgeDef[] = [
+  // Left internal
+  { a: 0, b: 1, core: false },
+  { a: 0, b: 2, core: false },
+  { a: 1, b: 2, core: false },
+  { a: 2, b: 3, core: false },
+  // Left -> overlap bridges
+  { a: 0, b: 4, core: false },
+  { a: 1, b: 4, core: false },
+  { a: 2, b: 6, core: false },
+  { a: 2, b: 7, core: false },
+  { a: 3, b: 7, core: false },
+  // Overlap core (accented ties in the shared lens)
+  { a: 4, b: 5, core: true },
+  { a: 4, b: 6, core: true },
+  { a: 5, b: 6, core: true },
+  { a: 6, b: 7, core: true },
+  { a: 6, b: 8, core: true },
+  { a: 7, b: 8, core: true },
+  // Overlap -> right bridges
+  { a: 5, b: 9, core: false },
+  { a: 5, b: 10, core: false },
+  { a: 6, b: 10, core: false },
+  { a: 8, b: 11, core: false },
+  { a: 8, b: 12, core: false },
+  // Right internal
+  { a: 9, b: 10, core: false },
+  { a: 10, b: 11, core: false },
+  { a: 11, b: 12, core: false },
+];
+---
+
+<div class="shippo" data-shippo aria-hidden="true">
+  <svg viewBox="0 0 400 280" width="400" height="280">
+    <!-- Subtle warm wash inside the shared vesica lens (d = R = 96) -->
+    <path
+      class="shippo__lens"
+      d="M 200 56.86 A 96 96 0 0 1 200 223.14 A 96 96 0 0 1 200 56.86 Z"
+      fill="var(--colour-accent)"
+      opacity="0.055"
+    />
+
+    <!-- Faint psychometric horizon rule -->
+    <line
+      class="shippo__axis"
+      x1="66"
+      y1="140"
+      x2="334"
+      y2="140"
+      stroke="var(--motif-stroke)"
+      stroke-width="0.9"
+      stroke-dasharray="2 6"
+    />
+
+    <!-- Two interlocking open ensō-style arcs (Shippō-tsunagi) -->
+    <path
+      class="shippo__arc shippo__arc--left"
+      d="M 116 51 A 96 96 0 1 1 59.7 113.5"
+      fill="none"
+      stroke="var(--colour-accent)"
+      stroke-width="4.2"
+      stroke-linecap="round"
+    />
+    <path
+      class="shippo__arc shippo__arc--right"
+      d="M 284 229 A 96 96 0 1 1 340.3 166.5"
+      fill="none"
+      stroke="var(--colour-accent-2)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+    />
+
+    <!-- Network edges: hairline base + vermilion glow overlay (100% theme-token driven) -->
+    <g class="shippo__edges">
+      {edges.map((e, i) => {
+        const na = nodes[e.a];
+        const nb = nodes[e.b];
+        return (
+          <>
+            <line
+              class="shippo__edge-base"
+              data-edge-base={i}
+              data-a={e.a}
+              data-b={e.b}
+              data-core={e.core ? '1' : '0'}
+              x1={na.x}
+              y1={na.y}
+              x2={nb.x}
+              y2={nb.y}
+              stroke="var(--colour-ink-faint)"
+              stroke-opacity={e.core ? '0.28' : '0.22'}
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+            <line
+              class="shippo__edge-glow"
+              data-edge-glow={i}
+              data-a={e.a}
+              data-b={e.b}
+              data-core={e.core ? '1' : '0'}
+              x1={na.x}
+              y1={na.y}
+              x2={nb.x}
+              y2={nb.y}
+              stroke="var(--colour-accent)"
+              stroke-opacity={e.core ? '0.36' : '0'}
+              stroke-width={e.core ? '1.25' : '1.1'}
+              stroke-linecap="round"
+            />
+          </>
+        );
+      })}
+    </g>
+
+    <!-- Network nodes -->
+    <g class="shippo__nodes">
+      {nodes.map((n, i) => (
+        <g class="shippo__node" data-node={i} data-group={n.group}>
+          {n.group === 'hub' && (
+            <circle
+              class="shippo__hub-ring"
+              data-hub-ring
+              cx={n.x}
+              cy={n.y}
+              r="9.5"
+              fill="none"
+              stroke="var(--colour-accent)"
+              stroke-opacity="0.32"
+              stroke-width="1.1"
+            />
+          )}
+          <circle
+            class="shippo__dot-base"
+            data-dot-base={i}
+            cx={n.x}
+            cy={n.y}
+            r={n.r}
+            fill={
+              n.group === 'hub' || n.group === 'bridge'
+                ? 'var(--colour-accent)'
+                : n.group === 'right'
+                  ? 'var(--colour-accent-2)'
+                  : 'var(--colour-ink-muted)'
+            }
+            fill-opacity={n.group === 'hub' ? '0.95' : n.group === 'bridge' ? '0.72' : '0.68'}
+          />
+          <circle
+            class="shippo__dot-glow"
+            data-dot-glow={i}
+            cx={n.x}
+            cy={n.y}
+            r={n.r + 0.6}
+            fill="var(--colour-accent)"
+            fill-opacity="0"
+          />
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-shippo]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const leftArc = root.querySelector<SVGPathElement>('.shippo__arc--left');
+    const rightArc = root.querySelector<SVGPathElement>('.shippo__arc--right');
+    const lens = root.querySelector<SVGPathElement>('.shippo__lens');
+    const edgesGroup = root.querySelector<SVGGElement>('.shippo__edges');
+    const nodesGroup = root.querySelector<SVGGElement>('.shippo__nodes');
+
+    if (!reduced) {
+      // Sequential brush-draw of the two interlocking open arcs on load
+      const drawArc = (arc: SVGPathElement | null, duration: number, delay: number) => {
+        if (!arc) return;
+        const len = arc.getTotalLength();
+        arc.style.strokeDasharray = `${len}`;
+        arc.style.strokeDashoffset = `${len}`;
+        arc.getBoundingClientRect();
+        arc.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        requestAnimationFrame(() => {
+          arc.style.strokeDashoffset = '0';
+        });
+      };
+
+      drawArc(leftArc, 1450, 0);
+      drawArc(rightArc, 1450, 220);
+
+      // Gentle fade-in of the internal network as the arcs close around it
+      [lens, edgesGroup, nodesGroup].forEach((el, idx) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.getBoundingClientRect();
+        el.style.transition = `opacity 900ms cubic-bezier(0.22, 1, 0.36, 1) ${360 + idx * 140}ms`;
+        requestAnimationFrame(() => {
+          el.style.opacity = idx === 0 ? '0.055' : '1';
+        });
+      });
+
+      const dotBases = Array.from(root.querySelectorAll<SVGCircleElement>('[data-dot-base]'));
+      const dotGlows = Array.from(root.querySelectorAll<SVGCircleElement>('[data-dot-glow]'));
+      const hubRing = root.querySelector<SVGCircleElement>('[data-hub-ring]');
+      const edgeBases = Array.from(root.querySelectorAll<SVGLineElement>('[data-edge-base]'));
+      const edgeGlows = Array.from(root.querySelectorAll<SVGLineElement>('[data-edge-glow]'));
+
+      interface SimNode {
+        bx: number;
+        by: number;
+        x: number;
+        y: number;
+        r: number;
+        group: string;
+        ax: number;
+        ay: number;
+        fx: number;
+        fy: number;
+        px: number;
+        py: number;
+        glow: number;
+      }
+
+      const simNodes: SimNode[] = dotBases.map((el, i) => {
+        const bx = Number(el.getAttribute('cx'));
+        const by = Number(el.getAttribute('cy'));
+        const r = Number(el.getAttribute('r'));
+        const group = el.closest('[data-group]')?.getAttribute('data-group') ?? 'left';
+        const isHub = group === 'hub';
+        return {
+          bx,
+          by,
+          x: bx,
+          y: by,
+          r,
+          group,
+          ax: isHub ? 1.5 : 2.3 + ((i * 7) % 4) * 0.45,
+          ay: isHub ? 1.5 : 2.1 + ((i * 5) % 4) * 0.45,
+          fx: 0.42 + ((i * 11) % 7) * 0.05,
+          fy: 0.38 + ((i * 13) % 7) * 0.05,
+          px: i * 1.17,
+          py: i * 2.03,
+          glow: 0,
+        };
+      });
+
+      const simEdges = edgeBases.map((el, i) => ({
+        base: el,
+        glow: edgeGlows[i],
+        a: Number(el.dataset.a),
+        b: Number(el.dataset.b),
+        core: el.dataset.core === '1',
+        intensity: el.dataset.core === '1' ? 0.36 : 0,
+      }));
+
+      let pointerActive = false;
+      let pointerX = 200;
+      let pointerY = 140;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerX = ((e.clientX - rect.left) / rect.width) * 400;
+        pointerY = ((e.clientY - rect.top) / rect.height) * 280;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const render = () => {
+        for (let i = 0; i < simNodes.length; i++) {
+          const n = simNodes[i];
+          const idleX = n.bx + Math.sin(t * n.fx + n.px) * n.ax;
+          const idleY = n.by + Math.cos(t * n.fy + n.py) * n.ay;
+
+          let targetX = idleX;
+          let targetY = idleY;
+          let targetGlow = 0;
+
+          if (pointerActive) {
+            const dx = pointerX - idleX;
+            const dy = pointerY - idleY;
+            const dist = Math.hypot(dx, dy);
+            const inf = Math.max(0, 1 - dist / 130);
+            const pull = inf * inf;
+            targetX = idleX + Math.max(-10, Math.min(10, dx * pull * 0.16));
+            targetY = idleY + Math.max(-10, Math.min(10, dy * pull * 0.16));
+            targetGlow = pull;
+          }
+
+          n.x += (targetX - n.x) * 0.08;
+          n.y += (targetY - n.y) * 0.08;
+          n.glow += (targetGlow - n.glow) * 0.1;
+
+          const cx = n.x.toFixed(2);
+          const cy = n.y.toFixed(2);
+          dotBases[i].setAttribute('cx', cx);
+          dotBases[i].setAttribute('cy', cy);
+          dotGlows[i].setAttribute('cx', cx);
+          dotGlows[i].setAttribute('cy', cy);
+          dotGlows[i].setAttribute('r', (n.r + 0.5 + n.glow * 1.1).toFixed(2));
+          dotGlows[i].setAttribute('fill-opacity', (n.glow * 0.92).toFixed(3));
+
+          if (n.group === 'hub' && hubRing) {
+            hubRing.setAttribute('cx', cx);
+            hubRing.setAttribute('cy', cy);
+            const ringPulse = 9.5 + Math.sin(t * 0.9) * 0.8 + n.glow * 2.2;
+            hubRing.setAttribute('r', ringPulse.toFixed(2));
+            hubRing.setAttribute('stroke-opacity', (0.3 + n.glow * 0.45).toFixed(3));
+          }
+        }
+
+        for (let i = 0; i < simEdges.length; i++) {
+          const e = simEdges[i];
+          const na = simNodes[e.a];
+          const nb = simNodes[e.b];
+          const x1 = na.x.toFixed(2);
+          const y1 = na.y.toFixed(2);
+          const x2 = nb.x.toFixed(2);
+          const y2 = nb.y.toFixed(2);
+
+          e.base.setAttribute('x1', x1);
+          e.base.setAttribute('y1', y1);
+          e.base.setAttribute('x2', x2);
+          e.base.setAttribute('y2', y2);
+
+          e.glow.setAttribute('x1', x1);
+          e.glow.setAttribute('y1', y1);
+          e.glow.setAttribute('x2', x2);
+          e.glow.setAttribute('y2', y2);
+
+          let prox = Math.max(na.glow, nb.glow);
+          if (pointerActive) {
+            const mx = (na.x + nb.x) * 0.5;
+            const my = (na.y + nb.y) * 0.5;
+            const md = Math.hypot(pointerX - mx, pointerY - my);
+            const mInf = Math.max(0, 1 - md / 120);
+            prox = Math.max(prox, mInf * mInf);
+          }
+
+          const rest = e.core ? 0.34 + 0.06 * Math.sin(t * 0.8 + i * 0.9) : 0;
+          const targetIntensity = Math.min(0.9, rest + prox * (0.88 - rest));
+          e.intensity += (targetIntensity - e.intensity) * 0.12;
+
+          e.glow.setAttribute('stroke-opacity', e.intensity.toFixed(3));
+          e.glow.setAttribute('stroke-width', (1.05 + e.intensity * 0.65).toFixed(2));
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = () => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.016;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render();
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .shippo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .shippo svg {
+    width: min(390px, 88vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  .shippo__arc--left {
+    opacity: 0.9;
+  }
+  .shippo__arc--right {
+    opacity: 0.78;
+  }
+
+  @media print {
+    .shippo__arc {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+    .shippo__lens,
+    .shippo__edges,
+    .shippo__nodes {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .shippo__lens {
+      opacity: 0.055 !important;
+    }
+  }
+</style>

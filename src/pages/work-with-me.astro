@@ -1,0 +1,501 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import ShippoNetwork from '~/components/ShippoNetwork.astro';
+import { site, talks } from '~/lib/data';
+
+const consultancyAreas = [
+  {
+    title: 'Assessment, selection, and competency frameworks',
+    detail:
+      'Auditing assessment centres and 360-degree or multisource rating systems, diagnosing rater and exercise variance through Generalizability Theory, and comparing task-based and dimension-based scoring designs.',
+  },
+  {
+    title: 'Psychometric evaluation of AI-generated ratings',
+    detail:
+      'Independent evaluation of algorithmic and LLM-based assessments of personality, performance, or job fit — examining reliability across prompts and models, dimensionality, bias, and criterion validity.',
+  },
+  {
+    title: 'Employee wellbeing, hybrid work, and boundaries',
+    detail:
+      'Diagnosing work–nonwork conflict, burnout, rumination, and recovery across remote, hybrid, and on-site teams, and designing or independently evaluating workplace wellbeing interventions.',
+  },
+  {
+    title: 'Survey design, people analytics, and evaluation',
+    detail:
+      'Developing sound organisational measures, designing longitudinal and daily-diary studies, and running independent evaluations of HR programmes and organisational change.',
+  },
+];
+
+const speakingAreas = [
+  {
+    title: 'Practitioner briefings and keynotes',
+    detail:
+      'Evidence-led talks for HR, occupational psychology, and leadership audiences on competency assessment, hybrid work and wellbeing, and what psychometric standards look like for AI tools at work.',
+  },
+  {
+    title: 'Academic seminars and invited lectures',
+    detail:
+      'Departmental research seminars and conference keynotes on work–nonwork boundaries, assessment-centre measurement, and intensive longitudinal designs.',
+  },
+  {
+    title: 'Hands-on quantitative methods workshops',
+    detail:
+      'Practical training in R covering Bayesian Generalizability Theory, structural equation modelling with lavaan, dyadic data analysis (APIM), and multilevel or diary modelling.',
+  },
+];
+
+const partnershipAreas = [
+  {
+    title: 'Collaborative research and funded evaluations',
+    detail:
+      'Joint bids, Knowledge Transfer Partnerships (KTPs), and commissioned evaluations where an organisational question and an empirical research design meet.',
+  },
+  {
+    title: 'MSc Organisational Psychology student projects',
+    detail:
+      'As Course Leader for the MSc in Organisational Psychology at Norwich Business School, I also welcome organisations interested in hosting a focused MSc dissertation project or data collaboration.',
+  },
+];
+
+const academicMediaAreas = [
+  {
+    title: 'Media commentary and policy briefings',
+    detail:
+      'Press enquiries, podcast conversations, and evidence briefings on hybrid working, workplace wellbeing, assessment, and people analytics.',
+  },
+  {
+    title: 'External examining',
+    detail:
+      'External examining for doctoral theses (PhD and professional doctorates) and postgraduate programmes in work, organisational, and business psychology.',
+  },
+];
+
+const typeLabels: Record<(typeof talks)[number]['type'], string> = {
+  talk: 'Talk',
+  workshop: 'Workshop',
+  seminar: 'Seminar',
+  event: 'Event',
+};
+---
+
+<BaseLayout
+  title="Work with me"
+  description={`Consultancy, invited talks, quantitative methods workshops, applied research partnerships, media commentary, and external examining with ${site.name}, Professor of Work Psychology at the University of East Anglia.`}
+>
+  <section class="work-hero">
+    <div class="container-wide work-hero__inner">
+      <header class="work__head fade-in">
+        <p class="eyebrow">Work with me</p>
+        <h1 class="work__title">Consultancy, talks, and collaboration.</h1>
+        <p class="lead">
+          Alongside my research and teaching at Norwich Business School, I work with
+          organisations, professional bodies, and academic departments on measurement,
+          wellbeing, and applied research problems — as well as invited talks, quantitative
+          workshops, and external examining.
+        </p>
+      </header>
+
+      <div class="work-hero__figure fade-in fade-in-2">
+        <ShippoNetwork />
+      </div>
+    </div>
+  </section>
+
+  <section class="work section">
+    <div class="container-prose">
+      <h2 class="work__h2 work__h2--tight">Consultancy and advisory.</h2>
+      <p>
+        Most of my applied work sits where organisational decisions meet psychometric
+        evidence: figuring out whether a rating system, survey, or wellbeing programme is
+        actually measuring or shifting what it claims to. Typical areas include:
+      </p>
+      <ul class="work__list">
+        {consultancyAreas.map((item) => (
+          <li>
+            <strong class="work__item-title">{item.title}.</strong>{' '}
+            {item.detail}
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="work__h2">Invited talks and workshops.</h2>
+      <p>
+        I regularly speak to practitioner, policy, and academic audiences and run hands-on
+        quantitative workshops — in person or online. Open-source companions to several of
+        my methods workshops (including the <code>facet</code> R package, the{' '}
+        <code>lavaan</code> tutorial series, and the APIM dyadic-analysis guide) live on the{' '}
+        <a href="/software/">software page</a>.
+      </p>
+      <ul class="work__list">
+        {speakingAreas.map((item) => (
+          <li>
+            <strong class="work__item-title">{item.title}.</strong>{' '}
+            {item.detail}
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="work__h2">Research and MSc partnerships.</h2>
+      <p>
+        Some of the most interesting work starts as a shared empirical question rather than
+        a conventional consultancy brief. I am always glad to explore two routes with
+        external partners:
+      </p>
+      <ul class="work__list">
+        {partnershipAreas.map((item) => (
+          <li>
+            <strong class="work__item-title">{item.title}.</strong>{' '}
+            {item.detail}
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="work__h2">Media, policy, and external examining.</h2>
+      <p>
+        I also take invitations for public commentary and academic service where the topic
+        sits within my areas of work:
+      </p>
+      <ul class="work__list">
+        {academicMediaAreas.map((item) => (
+          <li>
+            <strong class="work__item-title">{item.title}.</strong>{' '}
+            {item.detail}
+          </li>
+        ))}
+      </ul>
+
+      <!-- Hairline curve divider into the selected talks record -->
+      <svg
+        class="curve-divider"
+        viewBox="0 0 680 28"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        data-draw-root
+      >
+        <path
+          d="M0 24 C 140 24, 210 22, 310 14 S 490 4, 680 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          data-draw
+        />
+      </svg>
+
+      <section class="work__talks" aria-labelledby="selected-talks-heading">
+        <p class="eyebrow">Selected record</p>
+        <h2 id="selected-talks-heading" class="work__h2 work__h2--tight">
+          Selected invited talks and workshops.
+        </h2>
+        <p>
+          A sample of recent invited talks, practitioner events, seminars, and methods
+          workshops.
+        </p>
+
+        <ol class="talks">
+          {talks.map((talk) => (
+            <li class="talks__item reveal">
+              <div class="talks__year">{talk.year}</div>
+              <div class="talks__body">
+                <p class="talks__title">
+                  {talk.title}
+                  {talk.coPresenters && (
+                    <span class="talks__co"> ({talk.coPresenters})</span>
+                  )}
+                </p>
+                <p class="talks__meta">
+                  {talk.venue}
+                  {talk.location && <> · {talk.location}</>}
+                </p>
+                <div class="talks__footer">
+                  <span class="badge badge--solid">{typeLabels[talk.type]}</span>
+                  {talk.url && (
+                    <a
+                      href={talk.url}
+                      class="talks__link"
+                      rel="noopener"
+                      target="_blank"
+                    >
+                      {talk.urlLabel ?? 'Materials'}
+                      <span class="talks__ext" aria-hidden="true">↗</span>
+                      <span class="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="work__cta" aria-labelledby="enquire-heading">
+        <h2 id="enquire-heading" class="work__h2">Get in touch.</h2>
+        <p>
+          If you would like to discuss a consultancy project, invite a talk or workshop, or
+          explore a research or MSc partnership, the simplest place to start is an email to{' '}
+          <a href={`mailto:${site.email}`} class="work__email">
+            {site.email}
+            <svg class="work__brush" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M2 7 C 52 10.2, 138 9.4, 197 4.8"
+                vector-effect="non-scaling-stroke"
+                stroke-linecap="round"
+              />
+            </svg>
+          </a>.
+          A short note covering what you have in mind, the audience or organisation, and
+          any rough timing is plenty for an initial conversation.
+        </p>
+        <p class="work__note">
+          For prospective doctoral applicants, please see the{' '}
+          <a href="/phd-supervision/">PhD supervision page</a> first. For academic profiles
+          and my UEA office address, see <a href="/contact/">Contact</a>.
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .work-hero {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-5);
+  }
+  .work-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .work-hero__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .work {
+    padding-top: var(--space-4);
+  }
+
+  .work__head {
+    margin-bottom: 0;
+    max-width: 58ch;
+  }
+  .work__title {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 300;
+    line-height: var(--leading-tight);
+    color: var(--colour-ink);
+    margin-bottom: var(--space-5);
+    letter-spacing: -0.025em;
+  }
+
+  @media (max-width: 880px) {
+    .work-hero {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-4);
+    }
+    .work-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+  }
+
+  .lead {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+    color: var(--colour-ink);
+    margin-bottom: 0;
+  }
+
+  .work__h2 {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    color: var(--colour-ink);
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-4);
+    letter-spacing: -0.015em;
+  }
+  .work__h2--tight {
+    margin-top: 0;
+  }
+
+  .work p:not([class]) {
+    font-size: 1.0625rem;
+    line-height: var(--leading-loose);
+    color: var(--colour-ink);
+    margin-bottom: var(--space-4);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--colour-ink);
+  }
+
+  .work__list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0;
+  }
+  .work__list li {
+    position: relative;
+    padding: var(--space-3) 0 var(--space-3) var(--space-5);
+    border-top: 1px solid var(--colour-rule);
+    font-size: 1rem;
+    line-height: var(--leading-normal);
+    color: var(--colour-ink);
+  }
+  .work__list li:last-child {
+    border-bottom: 1px solid var(--colour-rule);
+  }
+  .work__list li::before {
+    content: '◦';
+    position: absolute;
+    left: 0;
+    top: 0.9em;
+    color: var(--colour-accent);
+    font-weight: 500;
+  }
+  .work__item-title {
+    font-weight: 500;
+    color: var(--colour-ink);
+  }
+
+  /* Selected talks & workshops */
+  .work__talks {
+    margin-top: var(--space-6);
+  }
+
+  .talks {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0 0;
+  }
+  .talks__item {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--colour-rule);
+    align-items: baseline;
+  }
+  .talks__item:last-child {
+    border-bottom: 1px solid var(--colour-rule);
+  }
+
+  .talks__year {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--colour-accent);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .talks__body {
+    min-width: 0;
+  }
+  .talks__title {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    line-height: var(--leading-snug);
+    color: var(--colour-ink);
+    margin-bottom: var(--space-2);
+  }
+  .talks__co {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--colour-ink-muted);
+  }
+  .talks__meta {
+    font-size: 0.9375rem;
+    line-height: var(--leading-normal);
+    color: var(--colour-ink-muted);
+    margin-bottom: var(--space-3);
+  }
+  .talks__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .talks__link {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--colour-ink-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--colour-rule);
+    padding-bottom: 1px;
+    transition: color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+  .talks__link:hover,
+  .talks__link:focus-visible {
+    color: var(--colour-accent);
+    border-color: var(--colour-accent);
+  }
+  .talks__ext {
+    font-family: var(--font-body);
+    color: var(--colour-ink-faint);
+    margin-left: 0.25em;
+  }
+
+  /* Closing enquiry section */
+  .work__cta {
+    margin-top: var(--space-8);
+    padding-top: var(--space-2);
+  }
+  .work__email {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    color: var(--colour-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--colour-rule);
+    padding-bottom: 3px;
+    position: relative;
+    display: inline-block;
+    transition: color var(--duration-fast) var(--ease-out),
+                border-color 400ms var(--ease-out);
+  }
+  .work__email:hover,
+  .work__email:focus-visible {
+    color: var(--colour-accent);
+    border-bottom-color: transparent;
+  }
+  .work__brush {
+    position: absolute;
+    left: -3px;
+    bottom: -6px;
+    width: calc(100% + 6px);
+    height: 12px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .work__brush path {
+    fill: none;
+    stroke: var(--colour-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0;
+    stroke-dasharray: 230;
+    stroke-dashoffset: 230;
+    transition: opacity var(--duration-base) var(--ease-out),
+                stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .work__email:hover .work__brush path,
+  .work__email:focus-visible .work__brush path {
+    opacity: 0.85;
+    stroke-dashoffset: 0;
+  }
+  .work__note {
+    font-size: 0.9375rem;
+    color: var(--colour-ink-muted);
+  }
+
+  @media (max-width: 600px) {
+    .talks__item {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+  }
+</style>

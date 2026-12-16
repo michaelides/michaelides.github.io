@@ -36,7 +36,7 @@ Push to `main`. `.github/workflows/deploy.yml` runs `npm ci`, `npm run check`,
 `npm run build`, then publishes `dist/` with `actions/deploy-pages@v4`.
 
 `npm run check` is a gate, not a formality: it type-checks every page and
-validates `site.yaml` and `publications.yaml` against the Zod schemas in
+validates `site.yaml`, `publications.yaml`, and `talks.yaml` against the Zod schemas in
 `src/lib/data.ts`. A malformed data edit fails the build with the offending
 field path rather than rendering as `undefined` on the live site.
 
@@ -120,13 +120,29 @@ phdStatusNote: I am currently welcoming applications for …
 `phdStatus` drives the indicator dot on the home page and the styling of the
 status box on `/phd-supervision/`; `closed` renders both in a neutral tone.
 
-### 5. Update the "Selected" shortlist on the home page
+### 5. Update selected invited talks & workshops
+
+Edit `src/data/talks.yaml` (rendered on `/work-with-me/`, validated by
+`TalkSchema` in `src/lib/data.ts`). Each entry takes:
+
+```yaml
+- year: '2026'              # YYYY or YYYY–YYYY
+  title: Talk or workshop title
+  type: workshop            # talk | workshop | seminar | event
+  venue: Host event or organisation
+  location: Helsinki        # optional
+  coPresenters: with …      # optional
+  url: https://…            # optional link to materials
+  urlLabel: Workshop materials  # optional link text
+```
+
+### 6. Update the "Selected" shortlist on the home page
 
 Edit the `const selected = [...]` block in `src/pages/index.astro`. Each entry
 carries the citation fields plus a `gloss` — one plain-English sentence. Five
 entries is the intended length.
 
-### 6. Swap the portrait
+### 7. Swap the portrait
 
 Replace `src/assets/portrait.jpg` (~810px wide, 3:4, JPEG). It is processed by
 `astro:assets` into AVIF/WebP/JPEG at 270/540/810w.
@@ -141,7 +157,7 @@ npx sharp-cli -i original.jpg -o src/assets/portrait.jpg resize 810 -- jpeg --qu
 
 `.rotate()` bakes in the EXIF orientation before the metadata is dropped.
 
-### 7. Change colours, type, or spacing
+### 8. Change colours, type, or spacing
 
 All design tokens are in `src/styles/tokens.css`. Both themes are defined there;
 `[data-theme='dark']` overrides the same custom properties.
@@ -173,7 +189,8 @@ Two gotchas when editing component styles:
     ├── content/news/*.md
     ├── data/
     │   ├── site.yaml             # identity, links, office, PhD status, analytics token
-    │   └── publications.yaml
+    │   ├── publications.yaml
+    │   └── talks.yaml            # selected invited talks & workshops for /work-with-me/
     ├── layouts/BaseLayout.astro  # head, meta, JSON-LD, fonts, scroll reveals
     ├── components/               # Nav, Footer, Logo, JsonLd
     ├── lib/
@@ -185,6 +202,7 @@ Two gotchas when editing component styles:
     │   ├── publications.astro    # /publications/   (filter + search)
     │   ├── software.astro        # /software/
     │   ├── phd-supervision.astro # /phd-supervision/
+    │   ├── work-with-me.astro    # /work-with-me/
     │   ├── news/{index,[...slug]}.astro
     │   ├── contact.astro         # /contact/
     │   ├── rss.xml.ts            # /rss.xml

@@ -11,6 +11,7 @@ import yaml from 'js-yaml';
 import { z } from 'astro/zod';
 import siteYaml from '~/data/site.yaml?raw';
 import pubsYaml from '~/data/publications.yaml?raw';
+import talksYaml from '~/data/talks.yaml?raw';
 
 const SiteSchema = z.object({
   name: z.string(),
@@ -67,8 +68,20 @@ const PublicationSchema = z.object({
   notes: z.string().nullable().optional(),
 });
 
+const TalkSchema = z.object({
+  year: z.string().regex(/^\d{4}(–\d{4})?$/, 'expected YYYY or YYYY–YYYY'),
+  title: z.string().min(1),
+  type: z.enum(['talk', 'workshop', 'seminar', 'event']),
+  venue: z.string().min(1),
+  location: z.string().nullable().optional(),
+  coPresenters: z.string().nullable().optional(),
+  url: z.url().nullable().optional(),
+  urlLabel: z.string().nullable().optional(),
+});
+
 export type SiteData = z.infer<typeof SiteSchema>;
 export type Publication = z.infer<typeof PublicationSchema>;
+export type Talk = z.infer<typeof TalkSchema>;
 
 function parse<T>(schema: z.ZodType<T>, raw: string, file: string): T {
   const result = schema.safeParse(yaml.load(raw));
@@ -86,4 +99,9 @@ export const publications = parse(
   z.array(PublicationSchema),
   pubsYaml,
   'src/data/publications.yaml',
+);
+export const talks = parse(
+  z.array(TalkSchema),
+  talksYaml,
+  'src/data/talks.yaml',
 );
