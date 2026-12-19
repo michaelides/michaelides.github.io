@@ -1,0 +1,765 @@
+---
+/**
+ * Shuhari (守破離 — follow, detach, transcend) — two sweeping calligraphic
+ * trajectories depicting mentorship into independent scholarship.
+ *
+ * Sibling to About's ensō + density curve, Work with me's Shippō-tsunagi
+ * network, Publications' Nenrin growth rings, and Research's Kumihimo braid:
+ * - A grounded matcha-sage guide arc and a sweeping vermilion doctoral arc
+ *   begin nested closely together along the base (Shu), separate through a
+ *   graceful upward inflection (Ha), and rise independently into an open
+ *   summit ensō halo (Ri).
+ * - Five faint sumi exploratory hairlines curve tangentially into the vermilion
+ *   trajectory like tributaries joining a single line, tightening inward on
+ *   pointer hover as rough ideas focus into clarity.
+ * - Static initial geometry is rendered directly in HTML so it displays cleanly
+ *   with JavaScript disabled, under prefers-reduced-motion, and when printed.
+ * - Uses only design-system CSS tokens (no hardcoded colours in JS), so light
+ *   and dark themes switch instantaneously.
+ */
+
+interface Vec2 {
+  x: number;
+  y: number;
+}
+
+// Matcha-sage guide: steady, grounded calligraphic arch cradling the base
+const GUIDE: [Vec2, Vec2, Vec2, Vec2] = [
+  { x: 34, y: 218 },
+  { x: 132, y: 218 },
+  { x: 214, y: 186 },
+  { x: 322, y: 162 },
+];
+
+// Vermilion doctoral trajectory: hugs the guide closely (Shu), inflects
+// gracefully upward (Ha), and glides into its own independent crest (Ri)
+const DOC: [Vec2, Vec2, Vec2, Vec2] = [
+  { x: 36, y: 209 },
+  { x: 152, y: 208 },
+  { x: 188, y: 92 },
+  { x: 316, y: 54 },
+];
+
+function evalCubic(pts: [Vec2, Vec2, Vec2, Vec2], u: number): Vec2 {
+  const m = 1 - u;
+  const m2 = m * m;
+  const u2 = u * u;
+  return {
+    x:
+      m2 * m * pts[0].x +
+      3 * m2 * u * pts[1].x +
+      3 * m * u2 * pts[2].x +
+      u2 * u * pts[3].x,
+    y:
+      m2 * m * pts[0].y +
+      3 * m2 * u * pts[1].y +
+      3 * m * u2 * pts[2].y +
+      u2 * u * pts[3].y,
+  };
+}
+
+function evalCubicTangent(pts: [Vec2, Vec2, Vec2, Vec2], u: number): Vec2 {
+  const m = 1 - u;
+  const dx =
+    3 * m * m * (pts[1].x - pts[0].x) +
+    6 * m * u * (pts[2].x - pts[1].x) +
+    3 * u * u * (pts[3].x - pts[2].x);
+  const dy =
+    3 * m * m * (pts[1].y - pts[0].y) +
+    6 * m * u * (pts[2].y - pts[1].y) +
+    3 * u * u * (pts[3].y - pts[2].y);
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: dx / len, y: dy / len };
+}
+
+function cubicPath(pts: [Vec2, Vec2, Vec2, Vec2]): string {
+  return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)} C ${pts[1].x.toFixed(2)} ${pts[1].y.toFixed(2)}, ${pts[2].x.toFixed(2)} ${pts[2].y.toFixed(2)}, ${pts[3].x.toFixed(2)} ${pts[3].y.toFixed(2)}`;
+}
+
+// Three quiet stage milestone nodes along the doctoral arc (Shu, Ha, Ri)
+const stageParams = [0.24, 0.54, 0.84];
+const stages = stageParams.map((u, idx) => ({
+  index: idx,
+  u,
+  ...evalCubic(DOC, u),
+  r: idx === 2 ? 3.5 : 3.0,
+}));
+
+// Five faint exploratory inquiry hairlines curving tangentially into the vermilion arc
+interface InquiryDef {
+  index: number;
+  start: Vec2;
+  ctrl1: Vec2;
+  joinU: number;
+  tangentLead: number;
+  opacity: number;
+  width: number;
+}
+
+const inquiryDefs: InquiryDef[] = [
+  { index: 0, start: { x: 28, y: 158 },  ctrl1: { x: 54, y: 176 },  joinU: 0.30, tangentLead: 34, opacity: 0.42, width: 1.1 },
+  { index: 1, start: { x: 56, y: 244 },  ctrl1: { x: 96, y: 242 },  joinU: 0.40, tangentLead: 36, opacity: 0.46, width: 1.15 },
+  { index: 2, start: { x: 88, y: 118 },  ctrl1: { x: 122, y: 126 }, joinU: 0.52, tangentLead: 36, opacity: 0.4,  width: 1.1 },
+  { index: 3, start: { x: 136, y: 240 }, ctrl1: { x: 172, y: 224 }, joinU: 0.62, tangentLead: 38, opacity: 0.44, width: 1.15 },
+  { index: 4, start: { x: 158, y: 74 },  ctrl1: { x: 196, y: 76 },  joinU: 0.76, tangentLead: 36, opacity: 0.38, width: 1.05 },
+];
+
+const inquiries = inquiryDefs.map((q) => {
+  const end = evalCubic(DOC, q.joinU);
+  const tan = evalCubicTangent(DOC, q.joinU);
+  const ctrl2 = {
+    x: end.x - tan.x * q.tangentLead,
+    y: end.y - tan.y * q.tangentLead,
+  };
+  const d = cubicPath([q.start, q.ctrl1, ctrl2, end]);
+  return { ...q, end, ctrl2, d };
+});
+
+// Small open ensō-style focus ring framing the summit point (Ri)
+const summit = DOC[3];
+const summitR = 13.5;
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+function openRingArc(cx: number, cy: number, r: number, gapDeg: number, gapWidthDeg: number): string {
+  const start = toRad(gapDeg + gapWidthDeg / 2);
+  const end = toRad(gapDeg + 360 - gapWidthDeg / 2);
+  const x0 = cx + r * Math.cos(start);
+  const y0 = cy + r * Math.sin(start);
+  const x1 = cx + r * Math.cos(end);
+  const y1 = cy + r * Math.sin(end);
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 1 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+
+const summitArcD = openRingArc(summit.x, summit.y, summitR, -34, 52);
+---
+
+<div class="shuhari" data-shuhari aria-hidden="true">
+  <svg viewBox="0 0 360 270" width="360" height="270">
+    <defs>
+      <radialGradient id="shuhari-bokashi" cx="56%" cy="46%" r="52%">
+        <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.075" />
+        <stop offset="60%" stop-color="var(--colour-accent)" stop-opacity="0.025" />
+        <stop offset="100%" stop-color="var(--colour-accent)" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Feathered bokashi wash behind the divergence zone -->
+    <ellipse
+      class="shuhari__wash"
+      cx="196"
+      cy="132"
+      rx="150"
+      ry="110"
+      fill="url(#shuhari-bokashi)"
+    />
+
+    <!-- Faint psychometric calibration axes & stage ticks -->
+    <g class="shuhari__axes" stroke="var(--motif-stroke)" stroke-width="0.9">
+      <line x1="24" y1="226" x2="336" y2="226" stroke-dasharray="2 6" />
+      <line x1="36" y1="26" x2="36" y2="240" stroke-dasharray="2 6" />
+      {stages.map((s) => (
+        <line x1={s.x.toFixed(2)} y1="223" x2={s.x.toFixed(2)} y2="229" />
+      ))}
+    </g>
+
+    <!-- Quiet hover projection hairline & trajectory bead -->
+    <g class="shuhari__probe">
+      <line
+        class="shuhari__probe-line"
+        data-probe-line
+        x1="180"
+        y1="226"
+        x2="180"
+        y2="136"
+        stroke="var(--colour-accent)"
+        stroke-width="0.95"
+        stroke-dasharray="2 4"
+        stroke-linecap="round"
+        stroke-opacity="0"
+      />
+      <circle
+        class="shuhari__probe-bead"
+        data-probe-bead
+        cx="180"
+        cy="136"
+        r="4.2"
+        fill="none"
+        stroke="var(--colour-accent)"
+        stroke-width="1.2"
+        stroke-opacity="0"
+      />
+    </g>
+
+    <!-- Five faint exploratory inquiry hairlines curving tangentially into the main arc -->
+    <g class="shuhari__inquiries">
+      {inquiries.map((q) => (
+        <g class="shuhari__inquiry" data-inquiry={q.index}>
+          <path
+            class="shuhari__inquiry-path"
+            data-inquiry-path
+            d={q.d}
+            fill="none"
+            stroke="var(--colour-ink-faint)"
+            stroke-width={q.width}
+            stroke-opacity={q.opacity}
+            stroke-linecap="round"
+          />
+          <circle
+            class="shuhari__inquiry-seed"
+            data-inquiry-seed
+            cx={q.start.x.toFixed(2)}
+            cy={q.start.y.toFixed(2)}
+            r="1.7"
+            fill="var(--colour-ink-muted)"
+            fill-opacity={(q.opacity + 0.16).toFixed(2)}
+          />
+        </g>
+      ))}
+    </g>
+
+    <!-- Primary trajectories: matcha-sage guide (Shu) + sweeping vermilion doctoral arc (Ha -> Ri) -->
+    <g class="shuhari__trajectories">
+      <path
+        class="shuhari__arc shuhari__arc--guide"
+        data-guide-arc
+        d={cubicPath(GUIDE)}
+        fill="none"
+        stroke="var(--colour-accent-2)"
+        stroke-width="2.8"
+        stroke-opacity="0.84"
+        stroke-linecap="round"
+      />
+      <path
+        class="shuhari__arc shuhari__arc--doctoral"
+        data-doc-arc
+        d={cubicPath(DOC)}
+        fill="none"
+        stroke="var(--colour-accent)"
+        stroke-width="3.6"
+        stroke-opacity="0.92"
+        stroke-linecap="round"
+      />
+    </g>
+
+    <!-- Open ensō-style focus halo at the summit (Ri) -->
+    <g class="shuhari__summit" data-summit-group>
+      <path
+        class="shuhari__summit-arc"
+        data-summit-arc
+        d={summitArcD}
+        fill="none"
+        stroke="var(--colour-accent)"
+        stroke-width="1.55"
+        stroke-opacity="0.58"
+        stroke-linecap="round"
+      />
+      <circle
+        class="shuhari__summit-dot"
+        data-summit-dot
+        cx={summit.x.toFixed(2)}
+        cy={summit.y.toFixed(2)}
+        r="2.9"
+        fill="var(--colour-accent)"
+        fill-opacity="0.92"
+      />
+    </g>
+
+    <!-- Three stage milestone nodes (Shu, Ha, Ri) -->
+    <g class="shuhari__stages">
+      {stages.map((s) => (
+        <g class="shuhari__stage" data-stage={s.index} data-u={s.u}>
+          <circle
+            class="shuhari__stage-ring"
+            data-stage-ring
+            cx={s.x.toFixed(2)}
+            cy={s.y.toFixed(2)}
+            r="7.0"
+            fill="none"
+            stroke="var(--colour-accent)"
+            stroke-width="1.05"
+            stroke-opacity="0.28"
+          />
+          <circle
+            class="shuhari__stage-core"
+            data-stage-core
+            cx={s.x.toFixed(2)}
+            cy={s.y.toFixed(2)}
+            r={s.r}
+            fill="var(--colour-paper)"
+            stroke="var(--colour-accent)"
+            stroke-width="1.65"
+          />
+          <circle
+            class="shuhari__stage-glow"
+            data-stage-glow
+            cx={s.x.toFixed(2)}
+            cy={s.y.toFixed(2)}
+            r={(s.r - 0.5).toFixed(2)}
+            fill="var(--colour-accent)"
+            fill-opacity="0.25"
+          />
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-shuhari]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!reduced) {
+      interface Vec2 {
+        x: number;
+        y: number;
+      }
+
+      const GUIDE: [Vec2, Vec2, Vec2, Vec2] = [
+        { x: 34, y: 218 },
+        { x: 132, y: 218 },
+        { x: 214, y: 186 },
+        { x: 322, y: 162 },
+      ];
+
+      const DOC: [Vec2, Vec2, Vec2, Vec2] = [
+        { x: 36, y: 209 },
+        { x: 152, y: 208 },
+        { x: 188, y: 92 },
+        { x: 316, y: 54 },
+      ];
+
+      const evalCubic = (pts: [Vec2, Vec2, Vec2, Vec2], u: number): Vec2 => {
+        const m = 1 - u;
+        const m2 = m * m;
+        const u2 = u * u;
+        return {
+          x:
+            m2 * m * pts[0].x +
+            3 * m2 * u * pts[1].x +
+            3 * m * u2 * pts[2].x +
+            u2 * u * pts[3].x,
+          y:
+            m2 * m * pts[0].y +
+            3 * m2 * u * pts[1].y +
+            3 * m * u2 * pts[2].y +
+            u2 * u * pts[3].y,
+        };
+      };
+
+      const evalCubicTangent = (pts: [Vec2, Vec2, Vec2, Vec2], u: number): Vec2 => {
+        const m = 1 - u;
+        const dx =
+          3 * m * m * (pts[1].x - pts[0].x) +
+          6 * m * u * (pts[2].x - pts[1].x) +
+          3 * u * u * (pts[3].x - pts[2].x);
+        const dy =
+          3 * m * m * (pts[1].y - pts[0].y) +
+          6 * m * u * (pts[2].y - pts[1].y) +
+          3 * u * u * (pts[3].y - pts[2].y);
+        const len = Math.hypot(dx, dy) || 1;
+        return { x: dx / len, y: dy / len };
+      };
+
+      const cubicPath = (pts: [Vec2, Vec2, Vec2, Vec2]): string =>
+        `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)} C ${pts[1].x.toFixed(2)} ${pts[1].y.toFixed(2)}, ${pts[2].x.toFixed(2)} ${pts[2].y.toFixed(2)}, ${pts[3].x.toFixed(2)} ${pts[3].y.toFixed(2)}`;
+
+      const guideArc = root.querySelector<SVGPathElement>('[data-guide-arc]');
+      const docArc = root.querySelector<SVGPathElement>('[data-doc-arc]');
+      const wash = root.querySelector<SVGEllipseElement>('.shuhari__wash');
+      const inquiriesGroup = root.querySelector<SVGGElement>('.shuhari__inquiries');
+      const stagesGroup = root.querySelector<SVGGElement>('.shuhari__stages');
+      const summitGroup = root.querySelector<SVGGElement>('[data-summit-group]');
+      const summitArc = root.querySelector<SVGPathElement>('[data-summit-arc]');
+      const probeLine = root.querySelector<SVGLineElement>('[data-probe-line]');
+      const probeBead = root.querySelector<SVGCircleElement>('[data-probe-bead]');
+
+      // Sequential lower-left -> upper-right brush draw on load
+      const drawArc = (el: SVGPathElement | null, duration: number, delay: number) => {
+        if (!el) return;
+        const len = el.getTotalLength();
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+        el.getBoundingClientRect();
+        el.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        requestAnimationFrame(() => {
+          el.style.strokeDashoffset = '0';
+        });
+        // Clear dasharray after brush-draw finishes so live hover flexing never clips
+        window.setTimeout(() => {
+          el.style.transition = '';
+          el.style.strokeDasharray = '';
+          el.style.strokeDashoffset = '';
+        }, duration + delay + 80);
+      };
+
+      drawArc(guideArc, 1340, 0);
+      drawArc(docArc, 1500, 160);
+
+      [wash, inquiriesGroup, stagesGroup, summitGroup].forEach((el, idx) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.getBoundingClientRect();
+        el.style.transition = `opacity 820ms cubic-bezier(0.22, 1, 0.36, 1) ${300 + idx * 140}ms`;
+        requestAnimationFrame(() => {
+          el.style.opacity = '1';
+        });
+      });
+
+      interface InquirySim {
+        pathEl: SVGPathElement;
+        seedEl: SVGCircleElement;
+        start: Vec2;
+        ctrl1: Vec2;
+        joinU: number;
+        tangentLead: number;
+        baseOpacity: number;
+        baseWidth: number;
+        focus: number;
+        phase: number;
+      }
+
+      const inquirySeedDefs = [
+        { start: { x: 28, y: 158 },  ctrl1: { x: 54, y: 176 },  joinU: 0.30, tangentLead: 34, baseOpacity: 0.42, baseWidth: 1.1 },
+        { start: { x: 56, y: 244 },  ctrl1: { x: 96, y: 242 },  joinU: 0.40, tangentLead: 36, baseOpacity: 0.46, baseWidth: 1.15 },
+        { start: { x: 88, y: 118 },  ctrl1: { x: 122, y: 126 }, joinU: 0.52, tangentLead: 36, baseOpacity: 0.4,  baseWidth: 1.1 },
+        { start: { x: 136, y: 240 }, ctrl1: { x: 172, y: 224 }, joinU: 0.62, tangentLead: 38, baseOpacity: 0.44, baseWidth: 1.15 },
+        { start: { x: 158, y: 74 },  ctrl1: { x: 196, y: 76 },  joinU: 0.76, tangentLead: 36, baseOpacity: 0.38, baseWidth: 1.05 },
+      ];
+
+      const inquiryEls = Array.from(root.querySelectorAll<SVGGElement>('[data-inquiry]'));
+      const inquiries: InquirySim[] = inquiryEls
+        .map((g, idx) => {
+          const pathEl = g.querySelector<SVGPathElement>('[data-inquiry-path]');
+          const seedEl = g.querySelector<SVGCircleElement>('[data-inquiry-seed]');
+          const def = inquirySeedDefs[idx];
+          if (!pathEl || !seedEl || !def) return null;
+          return {
+            pathEl,
+            seedEl,
+            ...def,
+            focus: 0,
+            phase: idx * 1.27,
+          };
+        })
+        .filter((q): q is InquirySim => q !== null);
+
+      interface StageSim {
+        u: number;
+        ringEl: SVGCircleElement;
+        coreEl: SVGCircleElement;
+        glowEl: SVGCircleElement;
+        baseR: number;
+        glow: number;
+      }
+
+      const stageEls = Array.from(root.querySelectorAll<SVGGElement>('[data-stage]'));
+      const stages: StageSim[] = stageEls
+        .map((g, idx) => {
+          const ringEl = g.querySelector<SVGCircleElement>('[data-stage-ring]');
+          const coreEl = g.querySelector<SVGCircleElement>('[data-stage-core]');
+          const glowEl = g.querySelector<SVGCircleElement>('[data-stage-glow]');
+          if (!ringEl || !coreEl || !glowEl) return null;
+          return {
+            u: Number(g.dataset.u || '0.5'),
+            ringEl,
+            coreEl,
+            glowEl,
+            baseR: idx === 2 ? 3.5 : 3.0,
+            glow: 0,
+          };
+        })
+        .filter((s): s is StageSim => s !== null);
+
+      let pointerActive = false;
+      let pointerX = 180;
+      let pointerY = 135;
+      let hoverAmount = 0;
+      let probeU = 0.54;
+      let docLift = 0;
+      let guideLift = 0;
+      let docHover = 0;
+      let guideHover = 0;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerX = ((e.clientX - rect.left) / rect.width) * 360;
+        pointerY = ((e.clientY - rect.top) / rect.height) * 270;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const render = () => {
+        const targetHover = pointerActive ? 1 : 0;
+        hoverAmount += (targetHover - hoverAmount) * 0.09;
+
+        // Project pointer horizontally onto the ascending trajectories
+        const targetU = Math.max(0.03, Math.min(0.98, (pointerX - 36) / (316 - 36)));
+        if (pointerActive) {
+          probeU += (targetU - probeU) * 0.14;
+        }
+
+        // Compute gentle elastic sway & proximity lift for the two trajectories
+        let targetDocHover = 0;
+        let targetGuideHover = 0;
+        let targetDocLift = 0;
+        let targetGuideLift = 0;
+
+        if (pointerActive) {
+          const baseDocPt = evalCubic(DOC, probeU);
+          const baseGuidePt = evalCubic(GUIDE, probeU);
+          const docDy = pointerY - baseDocPt.y;
+          const guideDy = pointerY - baseGuidePt.y;
+          const docInf = Math.max(0, 1 - Math.abs(docDy) / 76);
+          const guideInf = Math.max(0, 1 - Math.abs(guideDy) / 76);
+          targetDocHover = docInf * docInf;
+          targetGuideHover = guideInf * guideInf;
+          targetDocLift = Math.max(-6, Math.min(6, docDy * targetDocHover * 0.22));
+          targetGuideLift = Math.max(-5, Math.min(5, guideDy * targetGuideHover * 0.2));
+        }
+
+        docHover += (targetDocHover - docHover) * 0.1;
+        guideHover += (targetGuideHover - guideHover) * 0.1;
+        docLift += (targetDocLift - docLift) * 0.09;
+        guideLift += (targetGuideLift - guideLift) * 0.09;
+
+        const idleDoc1 = Math.sin(t * 0.55) * 2.1;
+        const idleDoc2 = Math.cos(t * 0.46 + 1.1) * 2.5;
+        const idleGuide1 = Math.sin(t * 0.42 + 2.2) * 1.6;
+        const idleGuide2 = Math.cos(t * 0.38 + 0.5) * 1.8;
+
+        const curDoc: [Vec2, Vec2, Vec2, Vec2] = [
+          DOC[0],
+          { x: DOC[1].x, y: DOC[1].y + idleDoc1 + docLift * (1 - probeU * 0.5) },
+          { x: DOC[2].x, y: DOC[2].y + idleDoc2 + docLift * (0.4 + probeU * 0.6) },
+          { x: DOC[3].x, y: DOC[3].y + Math.sin(t * 0.52 + 2.0) * 1.2 + docLift * 0.25 },
+        ];
+
+        const curGuide: [Vec2, Vec2, Vec2, Vec2] = [
+          GUIDE[0],
+          { x: GUIDE[1].x, y: GUIDE[1].y + idleGuide1 + guideLift * (1 - probeU * 0.5) },
+          { x: GUIDE[2].x, y: GUIDE[2].y + idleGuide2 + guideLift * (0.4 + probeU * 0.6) },
+          { x: GUIDE[3].x, y: GUIDE[3].y + Math.sin(t * 0.4 + 0.9) * 1.1 + guideLift * 0.2 },
+        ];
+
+        if (docArc) {
+          docArc.setAttribute('d', cubicPath(curDoc));
+          docArc.setAttribute('stroke-width', (3.6 + docHover * 0.6).toFixed(2));
+          docArc.setAttribute('stroke-opacity', Math.min(0.98, 0.92 + docHover * 0.06).toFixed(3));
+        }
+
+        if (guideArc) {
+          guideArc.setAttribute('d', cubicPath(curGuide));
+          guideArc.setAttribute('stroke-width', (2.8 + guideHover * 0.55).toFixed(2));
+          guideArc.setAttribute(
+            'stroke-opacity',
+            Math.min(0.96, 0.84 + guideHover * 0.1).toFixed(3),
+          );
+        }
+
+        // Update summit focus ring + dot to track the live summit tip
+        const curSummit = curDoc[3];
+        if (summitGroup) {
+          const dx = curSummit.x - DOC[3].x;
+          const dy = curSummit.y - DOC[3].y;
+          const summitProximity = pointerActive
+            ? Math.max(0, 1 - Math.hypot(pointerX - curSummit.x, pointerY - curSummit.y) / 88)
+            : 0;
+          const rot = Math.sin(t * 0.45) * 4.5 + summitProximity * 15;
+          const scale = 1 + Math.sin(t * 0.75) * 0.03 + summitProximity * 0.09;
+          summitGroup.setAttribute(
+            'transform',
+            `translate(${(DOC[3].x + dx).toFixed(2)} ${(DOC[3].y + dy).toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${scale.toFixed(4)}) translate(${-DOC[3].x} ${-DOC[3].y})`,
+          );
+          if (summitArc) {
+            summitArc.setAttribute(
+              'stroke-opacity',
+              Math.min(0.94, 0.58 + summitProximity * 0.34).toFixed(3),
+            );
+          }
+        }
+
+        // Update hover trajectory hairline & bead along the doctoral curve
+        const probePt = evalCubic(curDoc, probeU);
+        if (probeLine) {
+          probeLine.setAttribute('x1', probePt.x.toFixed(2));
+          probeLine.setAttribute('x2', probePt.x.toFixed(2));
+          probeLine.setAttribute('y2', probePt.y.toFixed(2));
+          probeLine.setAttribute('stroke-opacity', (hoverAmount * 0.32).toFixed(3));
+        }
+        if (probeBead) {
+          probeBead.setAttribute('cx', probePt.x.toFixed(2));
+          probeBead.setAttribute('cy', probePt.y.toFixed(2));
+          probeBead.setAttribute('r', (3.6 + hoverAmount * 1.4).toFixed(2));
+          probeBead.setAttribute('stroke-opacity', (hoverAmount * 0.68).toFixed(3));
+        }
+
+        // Update the five tangentially merging exploratory hairlines (focus inward on hover)
+        for (let i = 0; i < inquiries.length; i++) {
+          const q = inquiries[i];
+          const end = evalCubic(curDoc, q.joinU);
+          const tan = evalCubicTangent(curDoc, q.joinU);
+          const midArc = evalCubic(curDoc, Math.max(0.06, q.joinU - 0.16));
+
+          let targetFocus = 0;
+          if (pointerActive) {
+            const dStart = Math.hypot(pointerX - q.start.x, pointerY - q.start.y);
+            const dEnd = Math.hypot(pointerX - end.x, pointerY - end.y);
+            const minD = Math.min(dStart, dEnd);
+            const prox = Math.max(0, 1 - minD / 122);
+            targetFocus = prox * prox;
+          }
+          q.focus += (targetFocus - q.focus) * 0.1;
+
+          const driftX = Math.sin(t * 0.5 + q.phase) * 2.0 * (1 - q.focus * 0.6);
+          const driftY = Math.cos(t * 0.44 + q.phase) * 2.2 * (1 - q.focus * 0.6);
+
+          const pullStart = q.focus * 0.24;
+          const pullCtrl = q.focus * 0.34;
+
+          const sx = q.start.x + driftX + (midArc.x - q.start.x) * pullStart;
+          const sy = q.start.y + driftY + (midArc.y - q.start.y) * pullStart;
+          const c1x = q.ctrl1.x + driftX * 0.6 + (midArc.x - q.ctrl1.x) * pullCtrl;
+          const c1y = q.ctrl1.y + driftY * 0.6 + (midArc.y - q.ctrl1.y) * pullCtrl;
+          const c2x = end.x - tan.x * q.tangentLead;
+          const c2y = end.y - tan.y * q.tangentLead;
+
+          q.pathEl.setAttribute(
+            'd',
+            cubicPath([
+              { x: sx, y: sy },
+              { x: c1x, y: c1y },
+              { x: c2x, y: c2y },
+              end,
+            ]),
+          );
+          q.pathEl.setAttribute(
+            'stroke-opacity',
+            Math.min(0.86, q.baseOpacity + q.focus * 0.36).toFixed(3),
+          );
+          q.pathEl.setAttribute('stroke-width', (q.baseWidth + q.focus * 0.45).toFixed(2));
+
+          q.seedEl.setAttribute('cx', sx.toFixed(2));
+          q.seedEl.setAttribute('cy', sy.toFixed(2));
+          q.seedEl.setAttribute('r', (1.7 + q.focus * 0.85).toFixed(2));
+          q.seedEl.setAttribute(
+            'fill-opacity',
+            Math.min(0.92, q.baseOpacity + 0.16 + q.focus * 0.34).toFixed(3),
+          );
+        }
+
+        // Update three stage milestone nodes (Shu, Ha, Ri)
+        for (let i = 0; i < stages.length; i++) {
+          const s = stages[i];
+          const pt = evalCubic(curDoc, s.u);
+
+          let targetGlow = 0;
+          if (pointerActive) {
+            const dist = Math.hypot(pointerX - pt.x, pointerY - pt.y);
+            const prox = Math.max(0, 1 - dist / 95);
+            targetGlow = prox * prox;
+          }
+          s.glow += (targetGlow - s.glow) * 0.11;
+
+          const px = pt.x.toFixed(2);
+          const py = pt.y.toFixed(2);
+          const ringR = 7.0 + Math.sin(t * 0.8 + i * 1.4) * 0.55 + s.glow * 3.8;
+          const ringOp = 0.28 + s.glow * 0.52;
+
+          s.ringEl.setAttribute('cx', px);
+          s.ringEl.setAttribute('cy', py);
+          s.ringEl.setAttribute('r', ringR.toFixed(2));
+          s.ringEl.setAttribute('stroke-opacity', ringOp.toFixed(3));
+
+          s.coreEl.setAttribute('cx', px);
+          s.coreEl.setAttribute('cy', py);
+          s.coreEl.setAttribute('r', (s.baseR + s.glow * 0.7).toFixed(2));
+
+          s.glowEl.setAttribute('cx', px);
+          s.glowEl.setAttribute('cy', py);
+          s.glowEl.setAttribute('r', (s.baseR - 0.5 + s.glow * 0.85).toFixed(2));
+          s.glowEl.setAttribute('fill-opacity', (0.25 + s.glow * 0.72).toFixed(3));
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = () => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.015;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render();
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .shuhari {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .shuhari svg {
+    width: min(340px, 84vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  @media print {
+    .shuhari__arc {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+    .shuhari__wash,
+    .shuhari__inquiries,
+    .shuhari__stages,
+    .shuhari__summit {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .shuhari__probe {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,704 @@
+---
+/**
+ * Kumiko / Kigumi (組子 / 木組 — nail-free interlocking wood joinery) — four
+ * modular faceted joinery quadrants seated around a central mortise-and-tenon
+ * core, mirroring the four open-source projects on the Software page.
+ *
+ * Sibling to About's ensō, Work with me's Shippō-tsunagi, Publications' Nenrin,
+ * Research's Kumihimo, PhD Supervision's Shuhari, and News's Tanzaku:
+ * - Static initial geometry is rendered directly in HTML so it displays cleanly
+ *   with JavaScript disabled, under prefers-reduced-motion, and when printed.
+ * - Uses only design-system CSS tokens (no hardcoded colours in JS), so light
+ *   and dark themes switch instantaneously.
+ * - On pointer hover or `software:focus` events from the list below, the active
+ *   module gently slides outward along its diagonal joinery axis like an
+ *   exploded architectural blueprint before seating snugly back into lock.
+ * - Pauses its animation loop whenever off-screen or when the tab is hidden.
+ */
+
+const CX = 180;
+const CY = 140;
+const INV_SQRT2 = Math.SQRT1_2;
+
+interface Vec2 {
+  x: number;
+  y: number;
+}
+
+const lerpPt = (a: Vec2, b: Vec2, t: number): Vec2 => ({
+  x: a.x + (b.x - a.x) * t,
+  y: a.y + (b.y - a.y) * t,
+});
+
+interface ModuleSpec {
+  index: number;
+  id: 'facet' | 'lavaan' | 'apim' | 'esi';
+  sx: -1 | 1;
+  sy: -1 | 1;
+  accent: string;
+  baseStrokeWidth: number;
+  baseStrokeOp: number;
+  baseFillOp: number;
+}
+
+const MODULE_SPECS: ModuleSpec[] = [
+  {
+    index: 0,
+    id: 'facet',
+    sx: -1,
+    sy: -1,
+    accent: 'var(--colour-accent)',
+    baseStrokeWidth: 2.75,
+    baseStrokeOp: 0.88,
+    baseFillOp: 0.055,
+  },
+  {
+    index: 1,
+    id: 'lavaan',
+    sx: 1,
+    sy: -1,
+    accent: 'var(--colour-accent-2)',
+    baseStrokeWidth: 2.5,
+    baseStrokeOp: 0.8,
+    baseFillOp: 0.05,
+  },
+  {
+    index: 2,
+    id: 'apim',
+    sx: 1,
+    sy: 1,
+    accent: 'var(--colour-accent)',
+    baseStrokeWidth: 2.75,
+    baseStrokeOp: 0.88,
+    baseFillOp: 0.055,
+  },
+  {
+    index: 3,
+    id: 'esi',
+    sx: -1,
+    sy: 1,
+    accent: 'var(--colour-accent-2)',
+    baseStrokeWidth: 2.5,
+    baseStrokeOp: 0.8,
+    baseFillOp: 0.05,
+  },
+];
+
+const modules = MODULE_SPECS.map((spec) => {
+  const { sx, sy } = spec;
+  const pIn: Vec2 = { x: CX + sx * 19, y: CY + sy * 19 };
+  const pH: Vec2 = { x: CX + sx * 100, y: CY + sy * 7 };
+  const pOut: Vec2 = { x: CX + sx * 86, y: CY + sy * 86 };
+  const pV: Vec2 = { x: CX + sx * 7, y: CY + sy * 100 };
+  const pMid: Vec2 = { x: CX + sx * 56, y: CY + sy * 56 };
+
+  // Open-ended outer miter chevron (trimmed slightly at wing tips for clean joinery breathing room)
+  const trimH = lerpPt(pH, pOut, 0.07);
+  const trimV = lerpPt(pV, pOut, 0.07);
+  const outerChevronD = `M ${trimH.x.toFixed(2)} ${trimH.y.toFixed(2)} L ${pOut.x.toFixed(2)} ${pOut.y.toFixed(2)} L ${trimV.x.toFixed(2)} ${trimV.y.toFixed(2)}`;
+
+  // Delicate parallel inset chevron evoking precision cedar strip work
+  const inH = lerpPt(pH, pMid, 0.2);
+  const inOut = lerpPt(pOut, pMid, 0.22);
+  const inV = lerpPt(pV, pMid, 0.2);
+  const insetChevronD = `M ${inH.x.toFixed(2)} ${inH.y.toFixed(2)} L ${inOut.x.toFixed(2)} ${inOut.y.toFixed(2)} L ${inV.x.toFixed(2)} ${inV.y.toFixed(2)}`;
+
+  // Closed faceted kite polygon for soft tint wash & inner seam hairlines
+  const polyD = `M ${pIn.x.toFixed(2)} ${pIn.y.toFixed(2)} L ${pH.x.toFixed(2)} ${pH.y.toFixed(2)} L ${pOut.x.toFixed(2)} ${pOut.y.toFixed(2)} L ${pV.x.toFixed(2)} ${pV.y.toFixed(2)} Z`;
+
+  // Inner seating seams along the horizontal & vertical mortise edges
+  const innerSeamsD = `M ${pH.x.toFixed(2)} ${pH.y.toFixed(2)} L ${pIn.x.toFixed(2)} ${pIn.y.toFixed(2)} L ${pV.x.toFixed(2)} ${pV.y.toFixed(2)}`;
+
+  // Three-way asanoha/kumiko ribs radiating from the internal tri-joint
+  const ribs: Array<[Vec2, Vec2]> = [
+    [pMid, pH],
+    [pMid, pV],
+    [pMid, pOut],
+    [pMid, lerpPt(pIn, pMid, 0.14)],
+  ];
+
+  // Hub-side anchor for the tenon alignment guide line shown when module slides out
+  const hubAnchor: Vec2 = { x: CX + sx * 12, y: CY + sy * 12 };
+
+  return {
+    ...spec,
+    ux: sx * INV_SQRT2,
+    uy: sy * INV_SQRT2,
+    pIn,
+    pH,
+    pOut,
+    pV,
+    pMid,
+    hubAnchor,
+    polyD,
+    outerChevronD,
+    insetChevronD,
+    innerSeamsD,
+    ribs,
+  };
+});
+
+// Central open mortise-and-tenon diamond hub (4 subtle corner brackets)
+const hubR = 15.5;
+const hubBrackets = [
+  `M ${CX - 4} ${CY - hubR + 4} L ${CX} ${CY - hubR} L ${CX + 4} ${CY - hubR + 4}`,
+  `M ${CX + hubR - 4} ${CY - 4} L ${CX + hubR} ${CY} L ${CX + hubR - 4} ${CY + 4}`,
+  `M ${CX + 4} ${CY + hubR - 4} L ${CX} ${CY + hubR} L ${CX - 4} ${CY + hubR - 4}`,
+  `M ${CX - hubR + 4} ${CY + 4} L ${CX - hubR} ${CY} L ${CX - hubR + 4} ${CY - 4}`,
+];
+---
+
+<div class="kumiko" data-kumiko aria-hidden="true">
+  <svg viewBox="0 0 360 280" width="360" height="280">
+    <defs>
+      <radialGradient id="kumiko-bokashi" cx="50%" cy="50%" r="52%">
+        <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.068" />
+        <stop offset="60%" stop-color="var(--colour-accent)" stop-opacity="0.022" />
+        <stop offset="100%" stop-color="var(--colour-accent)" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Feathered bokashi wash behind the interlocking lattice -->
+    <ellipse
+      class="kumiko__wash"
+      cx={CX}
+      cy={CY}
+      rx="132"
+      ry="118"
+      fill="url(#kumiko-bokashi)"
+    />
+
+    <!-- Faint architectural drafting axes & miter corner ticks -->
+    <g class="kumiko__axes" stroke="var(--motif-stroke)" stroke-width="0.9">
+      <line x1="34" y1={CY} x2="326" y2={CY} stroke-dasharray="2 6" />
+      <line x1={CX} y1="18" x2={CX} y2="262" stroke-dasharray="2 6" />
+      <line x1="66" y1="26" x2="294" y2="254" stroke-dasharray="2 8" opacity="0.65" />
+      <line x1="294" y1="26" x2="66" y2="254" stroke-dasharray="2 8" opacity="0.65" />
+      <line x1={CX - 108} y1={CY - 3} x2={CX - 108} y2={CY + 3} />
+      <line x1={CX + 108} y1={CY - 3} x2={CX + 108} y2={CY + 3} />
+      <line x1={CX - 3} y1={CY - 108} x2={CX + 3} y2={CY - 108} />
+      <line x1={CX - 3} y1={CY + 108} x2={CX + 3} y2={CY + 108} />
+    </g>
+
+    <!-- Exploded-joinery tenon slide guides (visible softly as a module slides out) -->
+    <g class="kumiko__guides">
+      {modules.map((m) => (
+        <line
+          class="kumiko__tenon-guide"
+          data-tenon-guide={m.index}
+          x1={m.hubAnchor.x.toFixed(2)}
+          y1={m.hubAnchor.y.toFixed(2)}
+          x2={m.pIn.x.toFixed(2)}
+          y2={m.pIn.y.toFixed(2)}
+          stroke="var(--colour-accent)"
+          stroke-width="1"
+          stroke-dasharray="2 3"
+          stroke-linecap="round"
+          stroke-opacity="0"
+        />
+      ))}
+    </g>
+
+    <!-- Quiet miter crosshair + focus ring tracking the hovered joint -->
+    <g class="kumiko__crosshair" data-crosshair opacity="0">
+      <line
+        data-cross-h
+        x1={CX - 10}
+        y1={CY}
+        x2={CX + 10}
+        y2={CY}
+        stroke="var(--colour-accent)"
+        stroke-width="0.9"
+        stroke-opacity="0.5"
+      />
+      <line
+        data-cross-v
+        x1={CX}
+        y1={CY - 10}
+        x2={CX}
+        y2={CY + 10}
+        stroke="var(--colour-accent)"
+        stroke-width="0.9"
+        stroke-opacity="0.5"
+      />
+      <circle
+        data-cross-ring
+        cx={CX}
+        cy={CY}
+        r="6.5"
+        fill="none"
+        stroke="var(--colour-accent)"
+        stroke-width="1"
+        stroke-opacity="0.58"
+      />
+    </g>
+
+    <!-- Four interlocking kumiko modules (facet, lavaan, apim, esi) -->
+    <g class="kumiko__modules">
+      {modules.map((m) => (
+        <g
+          class="kumiko__module"
+          data-module={m.index}
+          data-software-id={m.id}
+          data-ux={m.ux.toFixed(4)}
+          data-uy={m.uy.toFixed(4)}
+          data-mid-x={m.pMid.x.toFixed(2)}
+          data-mid-y={m.pMid.y.toFixed(2)}
+          data-in-x={m.pIn.x.toFixed(2)}
+          data-in-y={m.pIn.y.toFixed(2)}
+          data-base-width={m.baseStrokeWidth}
+          data-base-stroke-op={m.baseStrokeOp}
+          data-base-fill-op={m.baseFillOp}
+        >
+          <!-- Subtle faceted joinery tint wash -->
+          <path
+            class="kumiko__facet-fill"
+            data-mod-fill
+            d={m.polyD}
+            fill={m.accent}
+            fill-opacity={m.baseFillOp}
+          />
+
+          <!-- Inner mortise edge hairlines -->
+          <path
+            class="kumiko__seams"
+            d={m.innerSeamsD}
+            fill="none"
+            stroke="var(--colour-ink-faint)"
+            stroke-width="1"
+            stroke-opacity="0.38"
+            stroke-linejoin="round"
+          />
+
+          <!-- Internal asanoha-style structural ribs -->
+          <g class="kumiko__ribs" stroke="var(--colour-ink-muted)" stroke-width="0.95" stroke-opacity="0.44" stroke-linecap="round">
+            {m.ribs.map(([a, b]) => (
+              <line
+                x1={a.x.toFixed(2)}
+                y1={a.y.toFixed(2)}
+                x2={b.x.toFixed(2)}
+                y2={b.y.toFixed(2)}
+              />
+            ))}
+          </g>
+
+          <!-- Delicate inset cedar miter line -->
+          <path
+            class="kumiko__inset"
+            d={m.insetChevronD}
+            fill="none"
+            stroke={m.accent}
+            stroke-width="0.95"
+            stroke-opacity="0.36"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Primary outer framing strut -->
+          <path
+            class="kumiko__frame"
+            data-mod-frame
+            d={m.outerChevronD}
+            fill="none"
+            stroke={m.accent}
+            stroke-width={m.baseStrokeWidth}
+            stroke-opacity={m.baseStrokeOp}
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Vermilion edge glow overlay (illuminates on hover or list focus) -->
+          <path
+            class="kumiko__glow"
+            data-mod-glow
+            d={m.outerChevronD}
+            fill="none"
+            stroke="var(--colour-accent)"
+            stroke-width={(m.baseStrokeWidth + 0.7).toFixed(2)}
+            stroke-opacity="0"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Internal tri-joint pin & outer miter pin -->
+          <circle
+            class="kumiko__pin"
+            data-mod-pin
+            cx={m.pMid.x.toFixed(2)}
+            cy={m.pMid.y.toFixed(2)}
+            r="2.2"
+            fill="var(--colour-paper)"
+            stroke={m.accent}
+            stroke-width="1.25"
+            stroke-opacity="0.82"
+          />
+          <circle
+            cx={m.pOut.x.toFixed(2)}
+            cy={m.pOut.y.toFixed(2)}
+            r="1.55"
+            fill={m.accent}
+            fill-opacity="0.72"
+          />
+        </g>
+      ))}
+    </g>
+
+    <!-- Central mortise-and-tenon core + wooden kusabi wedge pin -->
+    <g class="kumiko__hub" data-hub>
+      {hubBrackets.map((d) => (
+        <path
+          class="kumiko__hub-bracket"
+          data-hub-bracket
+          d={d}
+          fill="none"
+          stroke="var(--colour-accent)"
+          stroke-width="1.45"
+          stroke-opacity="0.72"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      ))}
+      <rect
+        class="kumiko__kusabi"
+        x={(CX - 2.6).toFixed(2)}
+        y={(CY - 2.6).toFixed(2)}
+        width="5.2"
+        height="5.2"
+        rx="0.5"
+        transform={`rotate(45 ${CX} ${CY})`}
+        fill="var(--colour-accent)"
+        fill-opacity="0.88"
+      />
+    </g>
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-kumiko]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const CX = 180;
+    const CY = 140;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    interface ModuleRuntime {
+      index: number;
+      id: string;
+      group: SVGGElement;
+      fillEl: SVGPathElement;
+      frameEl: SVGPathElement;
+      glowEl: SVGPathElement;
+      pinEl: SVGCircleElement;
+      guideEl: SVGLineElement | null;
+      ux: number;
+      uy: number;
+      midX: number;
+      midY: number;
+      inX: number;
+      inY: number;
+      baseWidth: number;
+      baseStrokeOp: number;
+      baseFillOp: number;
+      hover: number;
+      focus: number;
+      disp: number;
+    }
+
+    const modEls = Array.from(root.querySelectorAll<SVGGElement>('[data-module]'));
+    const modules: ModuleRuntime[] = modEls
+      .map((group) => {
+        const index = Number(group.dataset.module || '0');
+        const fillEl = group.querySelector<SVGPathElement>('[data-mod-fill]');
+        const frameEl = group.querySelector<SVGPathElement>('[data-mod-frame]');
+        const glowEl = group.querySelector<SVGPathElement>('[data-mod-glow]');
+        const pinEl = group.querySelector<SVGCircleElement>('[data-mod-pin]');
+        const guideEl = root.querySelector<SVGLineElement>(`[data-tenon-guide="${index}"]`);
+        if (!fillEl || !frameEl || !glowEl || !pinEl) return null;
+        return {
+          index,
+          id: group.dataset.softwareId || '',
+          group,
+          fillEl,
+          frameEl,
+          glowEl,
+          pinEl,
+          guideEl,
+          ux: Number(group.dataset.ux || '0'),
+          uy: Number(group.dataset.uy || '0'),
+          midX: Number(group.dataset.midX || CX),
+          midY: Number(group.dataset.midY || CY),
+          inX: Number(group.dataset.inX || CX),
+          inY: Number(group.dataset.inY || CY),
+          baseWidth: Number(group.dataset.baseWidth || '2.5'),
+          baseStrokeOp: Number(group.dataset.baseStrokeOp || '0.8'),
+          baseFillOp: Number(group.dataset.baseFillOp || '0.05'),
+          hover: 0,
+          focus: 0,
+          disp: 0,
+        };
+      })
+      .filter((m): m is ModuleRuntime => m !== null);
+
+    let focusedId: string | null = null;
+
+    function applyStaticFocus() {
+      for (const m of modules) {
+        const lift = focusedId !== null && m.id === focusedId ? 1 : 0;
+        m.glowEl.setAttribute('stroke-opacity', (lift * 0.85).toFixed(3));
+        m.fillEl.setAttribute(
+          'fill-opacity',
+          Math.min(0.16, m.baseFillOp + lift * 0.08).toFixed(3),
+        );
+        m.frameEl.setAttribute('stroke-width', (m.baseWidth + lift * 0.65).toFixed(2));
+      }
+    }
+
+    window.addEventListener('software:focus', (evt) => {
+      const detail = (evt as CustomEvent<{ id?: string | null }>).detail;
+      focusedId = detail?.id ?? null;
+      if (reduced) {
+        applyStaticFocus();
+      }
+    });
+
+    if (!reduced) {
+      const wash = root.querySelector<SVGEllipseElement>('.kumiko__wash');
+      const hub = root.querySelector<SVGGElement>('[data-hub]');
+      const hubBrackets = Array.from(root.querySelectorAll<SVGPathElement>('[data-hub-bracket]'));
+      const crosshair = root.querySelector<SVGGElement>('[data-crosshair]');
+      const crossH = root.querySelector<SVGLineElement>('[data-cross-h]');
+      const crossV = root.querySelector<SVGLineElement>('[data-cross-v]');
+      const crossRing = root.querySelector<SVGCircleElement>('[data-cross-ring]');
+
+      // Brush-draw hub brackets & outer module framing struts outward from center
+      const drawStroke = (el: SVGPathElement, duration: number, delay: number) => {
+        const len = el.getTotalLength();
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+        el.getBoundingClientRect();
+        el.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        requestAnimationFrame(() => {
+          el.style.strokeDashoffset = '0';
+        });
+        window.setTimeout(() => {
+          el.style.transition = '';
+          el.style.strokeDasharray = '';
+          el.style.strokeDashoffset = '';
+        }, duration + delay + 80);
+      };
+
+      hubBrackets.forEach((b, idx) => drawStroke(b, 720, idx * 55));
+      modules.forEach((m, idx) => drawStroke(m.frameEl, 1180, 140 + idx * 110));
+
+      if (wash) {
+        wash.style.opacity = '0';
+        wash.getBoundingClientRect();
+        wash.style.transition = 'opacity 840ms cubic-bezier(0.22, 1, 0.36, 1) 240ms';
+        requestAnimationFrame(() => {
+          wash.style.opacity = '1';
+        });
+      }
+
+      // Gently fade in the inner joinery ribs, fills, and pins as outer frames finish
+      const fadeParts = Array.from(
+        root.querySelectorAll<SVGElement>(
+          '.kumiko__facet-fill, .kumiko__seams, .kumiko__ribs, .kumiko__inset, .kumiko__pin',
+        ),
+      );
+      fadeParts.forEach((el) => {
+        el.style.opacity = '0';
+        el.getBoundingClientRect();
+        el.style.transition = 'opacity 820ms cubic-bezier(0.22, 1, 0.36, 1) 420ms';
+        requestAnimationFrame(() => {
+          el.style.opacity = '1';
+        });
+      });
+
+      let pointerActive = false;
+      let pointerX = CX;
+      let pointerY = CY;
+      let crossX = CX;
+      let crossY = CY;
+      let crossOp = 0;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerX = ((e.clientX - rect.left) / rect.width) * 360;
+        pointerY = ((e.clientY - rect.top) / rect.height) * 280;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const render = () => {
+        let peakLift = 0;
+        let activeModule: ModuleRuntime | null = null;
+
+        for (let i = 0; i < modules.length; i++) {
+          const m = modules[i];
+          const isFocused = focusedId !== null && m.id === focusedId;
+          m.focus += ((isFocused ? 1 : 0) - m.focus) * 0.12;
+
+          let targetHover = 0;
+          if (pointerActive) {
+            const dist = Math.hypot(pointerX - m.midX, pointerY - m.midY);
+            const prox = Math.max(0, 1 - dist / 98);
+            targetHover = prox * prox;
+          }
+          m.hover += (targetHover - m.hover) * 0.11;
+
+          const lift = Math.max(m.hover, m.focus);
+          if (lift > peakLift) {
+            peakLift = lift;
+            activeModule = m;
+          }
+
+          // Calm seasonal breathing + clean diagonal exploded-joinery slide
+          const idleBreath = Math.sin(t * 0.52 + i * 1.57) * 0.85;
+          const targetDisp = idleBreath + lift * 8.2;
+          m.disp += (targetDisp - m.disp) * 0.11;
+
+          const tx = m.ux * m.disp;
+          const ty = m.uy * m.disp;
+          m.group.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)})`);
+
+          m.frameEl.setAttribute('stroke-width', (m.baseWidth + lift * 0.65).toFixed(2));
+          m.frameEl.setAttribute(
+            'stroke-opacity',
+            Math.min(0.98, m.baseStrokeOp + lift * 0.14).toFixed(3),
+          );
+          m.glowEl.setAttribute('stroke-opacity', (lift * 0.82).toFixed(3));
+          m.fillEl.setAttribute(
+            'fill-opacity',
+            Math.min(0.16, m.baseFillOp + lift * 0.075).toFixed(3),
+          );
+          m.pinEl.setAttribute('r', (2.2 + lift * 0.85).toFixed(2));
+
+          // Update exploded tenon guide hairline between hub anchor and shifted module corner
+          if (m.guideEl) {
+            m.guideEl.setAttribute('x2', (m.inX + tx).toFixed(2));
+            m.guideEl.setAttribute('y2', (m.inY + ty).toFixed(2));
+            m.guideEl.setAttribute('stroke-opacity', (lift * 0.56).toFixed(3));
+          }
+        }
+
+        // Subtle breathing response on the central mortise-and-tenon hub
+        if (hub) {
+          const hubScale = 1 + Math.sin(t * 0.72) * 0.018 + peakLift * 0.045;
+          hub.setAttribute(
+            'transform',
+            `translate(${CX} ${CY}) scale(${hubScale.toFixed(4)}) translate(${-CX} ${-CY})`,
+          );
+        }
+
+        // Miter crosshair glides to the hovered or focused module's tri-joint
+        if (crosshair && crossH && crossV && crossRing) {
+          const showCross = activeModule && peakLift > 0.08;
+          if (showCross && activeModule) {
+            const tx = activeModule.midX + activeModule.ux * activeModule.disp;
+            const ty = activeModule.midY + activeModule.uy * activeModule.disp;
+            crossX += (tx - crossX) * 0.16;
+            crossY += (ty - crossY) * 0.16;
+          }
+          const targetCrossOp = showCross ? Math.min(1, peakLift * 1.15) : 0;
+          crossOp += (targetCrossOp - crossOp) * 0.12;
+
+          crosshair.setAttribute('opacity', crossOp.toFixed(3));
+          crossH.setAttribute('x1', (crossX - 10).toFixed(2));
+          crossH.setAttribute('x2', (crossX + 10).toFixed(2));
+          crossH.setAttribute('y1', crossY.toFixed(2));
+          crossH.setAttribute('y2', crossY.toFixed(2));
+          crossV.setAttribute('x1', crossX.toFixed(2));
+          crossV.setAttribute('x2', crossX.toFixed(2));
+          crossV.setAttribute('y1', (crossY - 10).toFixed(2));
+          crossV.setAttribute('y2', (crossY + 10).toFixed(2));
+          crossRing.setAttribute('cx', crossX.toFixed(2));
+          crossRing.setAttribute('cy', crossY.toFixed(2));
+          crossRing.setAttribute('r', (6.2 + crossOp * 2.2).toFixed(2));
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = () => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.015;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render();
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .kumiko {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .kumiko svg {
+    width: min(310px, 80vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  @media print {
+    .kumiko__frame,
+    .kumiko__hub-bracket {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+    .kumiko__wash,
+    .kumiko__facet-fill,
+    .kumiko__seams,
+    .kumiko__ribs,
+    .kumiko__inset,
+    .kumiko__pin {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .kumiko__crosshair,
+    .kumiko__guides {
+      display: none;
+    }
+  }
+</style>

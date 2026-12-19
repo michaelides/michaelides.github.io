@@ -1,11 +1,18 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import TanzakuNotes from '~/components/TanzakuNotes.astro';
 import { getCollection } from 'astro:content';
 import { site } from '~/lib/data';
 import { formatDate } from '~/lib/format';
 
 const posts = (await getCollection('news', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const tanzakuPosts = posts.map((post) => ({
+  id: post.id,
+  type: post.data.type,
+  date: post.data.date,
+}));
 
 const typeLabel: Record<string, string> = {
   talk: 'Talk',
@@ -22,8 +29,8 @@ const typeLabel: Record<string, string> = {
   title="News"
   description={`News, talks, press, awards, and brief reflections from ${site.name}.`}
 >
-  <section class="news section">
-    <div class="container-prose news__top">
+  <section class="news-hero">
+    <div class="container-wide news-hero__inner">
       <header class="news__head fade-in">
         <p class="eyebrow">News</p>
         <h1 class="news__title">Recent notes.</h1>
@@ -33,15 +40,21 @@ const typeLabel: Record<string, string> = {
           without checking the page.
         </p>
       </header>
-    </div>
 
+      <div class="news-hero__figure fade-in fade-in-2">
+        <TanzakuNotes posts={tanzakuPosts} />
+      </div>
+    </div>
+  </section>
+
+  <section class="news section">
     <div class="container-prose">
       {posts.length === 0 ? (
         <p class="news__empty">No posts yet.</p>
       ) : (
         <ol class="news__list">
           {posts.map((post) => (
-            <li class="news__item">
+            <li class="news__item" data-post-id={post.id}>
               <div class="news__meta">
                 <time datetime={post.data.date.toISOString()} class="news__date">
                   {formatDate(post.data.date, { style: 'numeric' })}
@@ -82,7 +95,46 @@ const typeLabel: Record<string, string> = {
   </section>
 </BaseLayout>
 
+<script>
+  const items = document.querySelectorAll<HTMLElement>('.news__item[data-post-id]');
+  if (items.length > 0) {
+    const emitFocus = (id: string | null) => {
+      window.dispatchEvent(new CustomEvent('news:focus', { detail: { id } }));
+    };
+
+    items.forEach((item) => {
+      const id = item.dataset.postId || null;
+      item.addEventListener('pointerenter', () => emitFocus(id));
+      item.addEventListener('pointerleave', () => emitFocus(null));
+      item.addEventListener('focusin', () => emitFocus(id));
+      item.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget as Node | null;
+        if (!next || !item.contains(next)) emitFocus(null);
+      });
+    });
+  }
+</script>
+
 <style>
+  .news-hero {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-4);
+  }
+  .news-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .news-hero__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .news {
+    padding-top: var(--space-4);
+  }
+
   .news__title {
     font-family: var(--font-display);
     font-size: var(--step-5);
@@ -98,6 +150,18 @@ const typeLabel: Record<string, string> = {
   }
   .news__head {
     margin-bottom: 0;
+    max-width: 58ch;
+  }
+
+  @media (max-width: 880px) {
+    .news-hero {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-3);
+    }
+    .news-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
   }
   .news__empty {
     color: var(--colour-ink-muted);

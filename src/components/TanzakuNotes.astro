@@ -1,0 +1,617 @@
+---
+/**
+ * Tanzaku (短冊 — suspended vertical note slips) — delicate paper slips hung
+ * from an open brushed rail, generated from recent entries in src/content/news/.
+ *
+ * Sibling to About's ensō + density curve, Work with me's Shippō-tsunagi
+ * network, Publications' Nenrin growth rings, Research's Kumihimo braid, and
+ * PhD Supervision's Shuhari trajectories:
+ * - Static initial geometry is rendered directly in HTML so it displays cleanly
+ *   with JavaScript disabled, under prefers-reduced-motion, and when printed.
+ * - Uses only design-system CSS tokens (no hardcoded colours in JS), so light
+ *   and dark themes switch instantaneously.
+ * - Responds to pointer hover with calm damped-pendulum breeze sway and listens
+ *   for `news:focus` events from timeline items below.
+ * - Pauses its animation loop whenever off-screen or when the tab is hidden.
+ */
+
+export interface TanzakuPost {
+  id: string;
+  type: string;
+  date: Date;
+}
+
+export interface Props {
+  posts: TanzakuPost[];
+}
+
+const { posts } = Astro.props;
+
+// Show up to 7 most recent entries so slips keep generous horizontal ma
+const shown = posts.slice(0, 7);
+
+// Gently arched horizontal top rail: M 28 46 Q 180 39 332 46
+const RAIL_X0 = 28;
+const RAIL_X1 = 332;
+const RAIL_Y_END = 46;
+const RAIL_Y_CTRL = 39;
+const RAIL_D = `M ${RAIL_X0} ${RAIL_Y_END} Q 180 ${RAIL_Y_CTRL} ${RAIL_X1} ${RAIL_Y_END}`;
+
+function railYAt(x: number): number {
+  const u = Math.max(0, Math.min(1, (x - RAIL_X0) / (RAIL_X1 - RAIL_X0)));
+  const m = 1 - u;
+  return m * m * RAIL_Y_END + 2 * m * u * RAIL_Y_CTRL + u * u * RAIL_Y_END;
+}
+
+function hashStr(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 10000) / 10000;
+}
+
+// Curated organic rhythm profiles so adjacent slips feel naturally staggered
+const cordPattern = [30, 56, 38, 66, 44, 54, 34];
+const heightPattern = [104, 86, 98, 80, 92, 96, 84];
+
+interface SlipDef {
+  index: number;
+  id: string;
+  type: string;
+  x: number;
+  pivotY: number;
+  slipTop: number;
+  w: number;
+  h: number;
+  stroke: string;
+  baseStrokeOp: number;
+  baseFillOp: number;
+  hasSeal: boolean;
+  lines: Array<{ dx: number; y0: number; y1: number; op: number }>;
+}
+
+const count = shown.length;
+const spanLeft = count <= 1 ? 180 : count <= 4 ? 92 : 64;
+const spanRight = count <= 1 ? 180 : count <= 4 ? 268 : 296;
+
+const slips: SlipDef[] = shown.map((post, i) => {
+  const frac = count <= 1 ? 0.5 : i / (count - 1);
+  const h = hashStr(post.id);
+  const x = spanLeft + frac * (spanRight - spanLeft);
+  const pivotY = railYAt(x);
+  const cordLen = cordPattern[i % cordPattern.length] + (h - 0.5) * 6;
+  const slipH = heightPattern[i % heightPattern.length] + (h - 0.5) * 8;
+  const slipW = i === 0 ? 25 : 23;
+  const slipTop = pivotY + cordLen;
+
+  const isAccent = i === 0 || post.type === 'award';
+  const isSage =
+    !isAccent && (post.type === 'publication' || post.type === 'talk' || post.type === 'podcast');
+
+  const stroke = isAccent
+    ? 'var(--colour-accent)'
+    : isSage
+      ? 'var(--colour-accent-2)'
+      : 'var(--colour-ink-muted)';
+
+  const baseStrokeOp = isAccent ? 0.82 : isSage ? 0.68 : 0.52;
+  const baseFillOp = isAccent ? 0.065 : isSage ? 0.055 : 0.038;
+
+  // Abstract vertical tategaki-inspired ink strokes (right-to-left column rhythm)
+  const topPad = 15;
+  const avail = Math.max(36, slipH - topPad - (isAccent ? 18 : 14));
+  const lines = [
+    {
+      dx: 4.5,
+      y0: slipTop + topPad,
+      y1: slipTop + topPad + avail * (0.74 + h * 0.2),
+      op: isAccent ? 0.55 : 0.36,
+    },
+    {
+      dx: 0,
+      y0: slipTop + topPad + 2,
+      y1: slipTop + topPad + 2 + avail * (0.54 + ((h * 7) % 1) * 0.24),
+      op: isAccent ? 0.42 : 0.28,
+    },
+    {
+      dx: -4.5,
+      y0: slipTop + topPad + 4,
+      y1: slipTop + topPad + 4 + avail * (0.34 + ((h * 13) % 1) * 0.22),
+      op: isAccent ? 0.32 : 0.22,
+    },
+  ];
+
+  return {
+    index: i,
+    id: post.id,
+    type: post.type,
+    x,
+    pivotY,
+    slipTop,
+    w: slipW,
+    h: slipH,
+    stroke,
+    baseStrokeOp,
+    baseFillOp,
+    hasSeal: isAccent,
+    lines,
+  };
+});
+---
+
+<div class="tanzaku" data-tanzaku aria-hidden="true">
+  <svg viewBox="0 0 360 270" width="360" height="270">
+    <defs>
+      <radialGradient id="tanzaku-bokashi" cx="50%" cy="54%" r="52%">
+        <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.068" />
+        <stop offset="60%" stop-color="var(--colour-accent)" stop-opacity="0.022" />
+        <stop offset="100%" stop-color="var(--colour-accent)" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Feathered bokashi ink-wash behind the hanging slips -->
+    <ellipse
+      class="tanzaku__wash"
+      cx="180"
+      cy="146"
+      rx="148"
+      ry="104"
+      fill="url(#tanzaku-bokashi)"
+    />
+
+    <!-- Faint psychometric horizon rule & framing ticks -->
+    <g class="tanzaku__axes" stroke="var(--motif-stroke)" stroke-width="0.9">
+      <line x1="28" y1="244" x2="332" y2="244" stroke-dasharray="2 6" />
+      <line x1="28" y1="42" x2="28" y2="50" />
+      <line x1="332" y1="42" x2="332" y2="50" />
+    </g>
+
+    <!-- Whisper-faint breeze arc that appears softly under pointer sweep -->
+    <path
+      class="tanzaku__breeze"
+      data-breeze-arc
+      d="M 48 148 Q 180 138 312 148"
+      fill="none"
+      stroke="var(--colour-accent)"
+      stroke-width="0.95"
+      stroke-dasharray="3 5"
+      stroke-linecap="round"
+      stroke-opacity="0"
+    />
+
+    <!-- Brushed top rail -->
+    <path
+      class="tanzaku__rail"
+      data-rail
+      d={RAIL_D}
+      fill="none"
+      stroke="var(--colour-ink-muted)"
+      stroke-width="2.3"
+      stroke-opacity="0.72"
+      stroke-linecap="round"
+    />
+
+    <!-- Suspended tanzaku slips -->
+    <g class="tanzaku__slips">
+      {slips.map((s) => (
+        <g
+          class="tanzaku__slip"
+          data-slip={s.index}
+          data-post-id={s.id}
+          data-pivot-x={s.x.toFixed(2)}
+          data-pivot-y={s.pivotY.toFixed(2)}
+          data-base-stroke-op={s.baseStrokeOp}
+          data-base-fill-op={s.baseFillOp}
+        >
+          <!-- Stationary knot dot on the rail -->
+          <circle
+            class="tanzaku__knot"
+            cx={s.x.toFixed(2)}
+            cy={s.pivotY.toFixed(2)}
+            r="2.0"
+            fill={s.stroke}
+            fill-opacity={s.baseStrokeOp}
+          />
+
+          <!-- Swinging cord + note slip pivoting around the rail knot -->
+          <g class="tanzaku__pendulum" data-pendulum>
+            <line
+              class="tanzaku__cord"
+              data-slip-cord
+              x1={s.x.toFixed(2)}
+              y1={s.pivotY.toFixed(2)}
+              x2={s.x.toFixed(2)}
+              y2={(s.slipTop - 2.2).toFixed(2)}
+              stroke={s.stroke}
+              stroke-width="0.95"
+              stroke-opacity={(s.baseStrokeOp * 0.62).toFixed(2)}
+            />
+
+            <!-- Paper slip wash + open hairline frame -->
+            <rect
+              class="tanzaku__card"
+              data-slip-card
+              x={(s.x - s.w / 2).toFixed(2)}
+              y={s.slipTop.toFixed(2)}
+              width={s.w}
+              height={s.h.toFixed(2)}
+              rx="1.5"
+              fill={s.stroke}
+              fill-opacity={s.baseFillOp}
+              stroke={s.stroke}
+              stroke-width="1.25"
+              stroke-opacity={s.baseStrokeOp}
+            />
+
+            <!-- Subtle decorative upper hairline bar (traditional tanzaku header band) -->
+            <line
+              x1={(s.x - s.w / 2 + 3.5).toFixed(2)}
+              y1={(s.slipTop + 8.5).toFixed(2)}
+              x2={(s.x + s.w / 2 - 3.5).toFixed(2)}
+              y2={(s.slipTop + 8.5).toFixed(2)}
+              stroke={s.stroke}
+              stroke-width="0.8"
+              stroke-opacity={(s.baseStrokeOp * 0.42).toFixed(2)}
+            />
+
+            <!-- Abstract tategaki vertical note strokes -->
+            <g class="tanzaku__strokes">
+              {s.lines.map((ln) => (
+                <line
+                  x1={(s.x + ln.dx).toFixed(2)}
+                  y1={ln.y0.toFixed(2)}
+                  x2={(s.x + ln.dx).toFixed(2)}
+                  y2={ln.y1.toFixed(2)}
+                  stroke={s.stroke}
+                  stroke-width="1.05"
+                  stroke-opacity={ln.op.toFixed(2)}
+                  stroke-linecap="round"
+                />
+              ))}
+            </g>
+
+            <!-- Tiny square vermilion hanko notch on newest / award slips -->
+            {s.hasSeal && (
+              <rect
+                class="tanzaku__seal"
+                x={(s.x - s.w / 2 + 4.2).toFixed(2)}
+                y={(s.slipTop + s.h - 9.2).toFixed(2)}
+                width="4.4"
+                height="4.4"
+                rx="0.6"
+                fill="var(--colour-accent)"
+                fill-opacity="0.78"
+              />
+            )}
+
+            <!-- Top hanging eyelet ring -->
+            <circle
+              class="tanzaku__eyelet"
+              data-slip-eyelet
+              cx={s.x.toFixed(2)}
+              cy={s.slipTop.toFixed(2)}
+              r="2.1"
+              fill="var(--colour-paper)"
+              stroke={s.stroke}
+              stroke-width="1.15"
+              stroke-opacity={s.baseStrokeOp}
+            />
+          </g>
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tanzaku]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    interface SlipRuntime {
+      id: string;
+      group: SVGGElement;
+      pendulum: SVGGElement;
+      card: SVGRectElement;
+      cord: SVGLineElement;
+      eyelet: SVGCircleElement;
+      pivotX: number;
+      pivotY: number;
+      baseStrokeOp: number;
+      baseFillOp: number;
+      angle: number;
+      vel: number;
+      hover: number;
+      focus: number;
+      freq: number;
+      phase: number;
+      idleAmp: number;
+    }
+
+    const slipEls = Array.from(root.querySelectorAll<SVGGElement>('[data-slip]'));
+    const slips: SlipRuntime[] = slipEls
+      .map((group, idx) => {
+        const pendulum = group.querySelector<SVGGElement>('[data-pendulum]');
+        const card = group.querySelector<SVGRectElement>('[data-slip-card]');
+        const cord = group.querySelector<SVGLineElement>('[data-slip-cord]');
+        const eyelet = group.querySelector<SVGCircleElement>('[data-slip-eyelet]');
+        if (!pendulum || !card || !cord || !eyelet) return null;
+        return {
+          id: group.dataset.postId || '',
+          group,
+          pendulum,
+          card,
+          cord,
+          eyelet,
+          pivotX: Number(group.dataset.pivotX || '180'),
+          pivotY: Number(group.dataset.pivotY || '42'),
+          baseStrokeOp: Number(group.dataset.baseStrokeOp || '0.6'),
+          baseFillOp: Number(group.dataset.baseFillOp || '0.05'),
+          angle: 0,
+          vel: 0,
+          hover: 0,
+          focus: 0,
+          freq: 0.55 + ((idx * 7) % 5) * 0.08,
+          phase: idx * 1.18,
+          idleAmp: 1.25 + ((idx * 5) % 3) * 0.25,
+        };
+      })
+      .filter((s): s is SlipRuntime => s !== null);
+
+    let focusedId: string | null = null;
+
+    function applyStaticFocus() {
+      for (const s of slips) {
+        const isFocused = focusedId !== null && s.id === focusedId;
+        const lift = isFocused ? 1 : 0;
+        s.card.setAttribute(
+          'stroke-opacity',
+          Math.min(0.98, s.baseStrokeOp + lift * 0.28).toFixed(3),
+        );
+        s.card.setAttribute('stroke-width', (1.25 + lift * 0.65).toFixed(2));
+        s.card.setAttribute(
+          'fill-opacity',
+          Math.min(0.18, s.baseFillOp + lift * 0.08).toFixed(3),
+        );
+      }
+    }
+
+    window.addEventListener('news:focus', (evt) => {
+      const detail = (evt as CustomEvent<{ id?: string | null }>).detail;
+      const nextId = detail?.id ?? null;
+      focusedId = nextId;
+
+      if (reduced) {
+        applyStaticFocus();
+      } else if (nextId) {
+        const target = slips.find((s) => s.id === nextId);
+        if (target) {
+          const dir = target.pivotX < 180 ? 1 : -1;
+          target.vel += dir * 0.42;
+        }
+      }
+    });
+
+    if (!reduced) {
+      const rail = root.querySelector<SVGPathElement>('[data-rail]');
+      const wash = root.querySelector<SVGEllipseElement>('.tanzaku__wash');
+      const breezeArc = root.querySelector<SVGPathElement>('[data-breeze-arc]');
+
+      // Top rail brushes smoothly left-to-right on load
+      if (rail) {
+        const len = rail.getTotalLength();
+        rail.style.strokeDasharray = `${len}`;
+        rail.style.strokeDashoffset = `${len}`;
+        rail.getBoundingClientRect();
+        rail.style.transition = 'stroke-dashoffset 1220ms cubic-bezier(0.22, 1, 0.36, 1)';
+        requestAnimationFrame(() => {
+          rail.style.strokeDashoffset = '0';
+        });
+        window.setTimeout(() => {
+          rail.style.transition = '';
+          rail.style.strokeDasharray = '';
+          rail.style.strokeDashoffset = '';
+        }, 1300);
+      }
+
+      if (wash) {
+        wash.style.opacity = '0';
+        wash.getBoundingClientRect();
+        wash.style.transition = 'opacity 840ms cubic-bezier(0.22, 1, 0.36, 1) 240ms';
+        requestAnimationFrame(() => {
+          wash.style.opacity = '1';
+        });
+      }
+
+      // Slips gently settle into view sequentially
+      slips.forEach((s, idx) => {
+        s.group.style.opacity = '0';
+        s.group.getBoundingClientRect();
+        s.group.style.transition = `opacity 760ms cubic-bezier(0.22, 1, 0.36, 1) ${260 + idx * 95}ms`;
+        requestAnimationFrame(() => {
+          s.group.style.opacity = '1';
+        });
+        // Small initial settling sway as each slip arrives
+        s.angle = (idx % 2 === 0 ? 1 : -1) * 1.4;
+      });
+
+      let pointerActive = false;
+      let pointerX = 180;
+      let pointerY = 140;
+      let prevPointerX = 180;
+      let breezeVel = 0;
+      let hoverAmount = 0;
+      let breezeY = 148;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nextX = ((e.clientX - rect.left) / rect.width) * 360;
+        const nextY = ((e.clientY - rect.top) / rect.height) * 270;
+        if (pointerActive) {
+          const dx = Math.max(-24, Math.min(24, nextX - prevPointerX));
+          breezeVel += (dx - breezeVel) * 0.35;
+        }
+        prevPointerX = nextX;
+        pointerX = nextX;
+        pointerY = nextY;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const render = () => {
+        const targetHover = pointerActive ? 1 : 0;
+        hoverAmount += (targetHover - hoverAmount) * 0.09;
+        breezeVel *= 0.88;
+
+        if (pointerActive) {
+          const clampedY = Math.max(76, Math.min(220, pointerY));
+          breezeY += (clampedY - breezeY) * 0.12;
+        }
+
+        if (breezeArc) {
+          const bow = Math.max(-14, Math.min(14, breezeVel * 0.9));
+          const xStart = Math.max(24, Math.min(140, pointerX - 108));
+          const xEnd = Math.min(336, Math.max(220, pointerX + 108));
+          const xm = (xStart + xEnd) * 0.5;
+          breezeArc.setAttribute(
+            'd',
+            `M ${xStart.toFixed(1)} ${breezeY.toFixed(1)} Q ${xm.toFixed(1)} ${(breezeY - 10 + bow * 0.5).toFixed(1)} ${xEnd.toFixed(1)} ${breezeY.toFixed(1)}`,
+          );
+          breezeArc.setAttribute('stroke-opacity', (hoverAmount * 0.26).toFixed(3));
+        }
+
+        for (let i = 0; i < slips.length; i++) {
+          const s = slips[i];
+          const isFocused = focusedId !== null && s.id === focusedId;
+          s.focus += ((isFocused ? 1 : 0) - s.focus) * 0.12;
+
+          let targetHoverVal = 0;
+          let breezePush = 0;
+
+          if (pointerActive) {
+            const dx = pointerX - s.pivotX;
+            const prox = Math.max(0, 1 - Math.abs(dx) / 90);
+            const inf = prox * prox;
+            targetHoverVal = inf;
+            // Gentle breeze impulse from pointer movement + subtle lean away from pointer
+            const awayLean = dx === 0 ? 0 : Math.sign(-dx) * inf * 2.6;
+            const velPush = breezeVel * inf * 0.22;
+            breezePush = awayLean + velPush;
+          }
+
+          s.hover += (targetHoverVal - s.hover) * 0.11;
+
+          const idleAngle = Math.sin(t * s.freq + s.phase) * s.idleAmp;
+          const targetAngle = Math.max(-9.5, Math.min(9.5, idleAngle + breezePush));
+
+          // Damped spring-pendulum update
+          const acc = (targetAngle - s.angle) * 0.052 - s.vel * 0.16;
+          s.vel += acc;
+          s.angle += s.vel;
+          s.angle = Math.max(-11, Math.min(11, s.angle));
+
+          s.pendulum.setAttribute(
+            'transform',
+            `rotate(${s.angle.toFixed(3)} ${s.pivotX.toFixed(2)} ${s.pivotY.toFixed(2)})`,
+          );
+
+          const lift = Math.max(s.hover, s.focus);
+          s.card.setAttribute(
+            'stroke-opacity',
+            Math.min(0.98, s.baseStrokeOp + lift * 0.28).toFixed(3),
+          );
+          s.card.setAttribute('stroke-width', (1.25 + lift * 0.65).toFixed(2));
+          s.card.setAttribute(
+            'fill-opacity',
+            Math.min(0.18, s.baseFillOp + lift * 0.085).toFixed(3),
+          );
+          s.cord.setAttribute(
+            'stroke-opacity',
+            Math.min(0.9, s.baseStrokeOp * 0.62 + lift * 0.28).toFixed(3),
+          );
+          s.eyelet.setAttribute('r', (2.1 + lift * 0.55).toFixed(2));
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = () => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.015;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render();
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .tanzaku {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .tanzaku svg {
+    width: min(320px, 82vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  @media print {
+    .tanzaku__rail {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+    .tanzaku__wash,
+    .tanzaku__slip {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .tanzaku__breeze {
+      display: none;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import ShuhariPath from '~/components/ShuhariPath.astro';
 import { site } from '~/lib/data';
 
 const themes = [
@@ -36,45 +37,50 @@ const fundingPaths = [
   title="PhD Supervision"
   description={`PhD supervision at the University of East Anglia with ${site.name}. Topics, expectations, and how to apply.`}
 >
-  <section class="phd section">
-    <div class="container-prose phd__top">
+  <section class="phd-hero">
+    <div class="container-wide phd-hero__inner">
       <header class="phd__head fade-in">
         <p class="eyebrow">PhD supervision</p>
         <h1 class="phd__title">If you are thinking about doing a PhD with me.</h1>
-
-        <div class:list={['phd__status', `phd__status--${site.phdStatus}`]}>
-          <svg class="phd__status-write" viewBox="0 0 44 44" width="38" height="38" fill="none" aria-hidden="true">
-            <!-- self-drawing ensō: brushed, held, dissolved, repeated -->
-            <path class="phd-enso__stroke" d="M36 13 C31 7.5 22 5.5 15 9 C8 12.5 4.5 20 6.5 27.5 C8.5 35 15.5 40 23.5 39 C31.5 38 37.5 32 38.5 24.5 C39.2 18.5 36.5 13.5 31.5 10.8"
-              stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="100"></path>
-          </svg>
-          <div>
-            <p class="phd__status-label">I am always seeking motivated PhD students. If you have a great idea and you are interested in doing a PhD read below.</p>
-            <p class="phd__status-note">{site.phdStatusNote}</p>
-          </div>
-        </div>
+        <p class="lead">
+          I supervise PhD students within the{' '}
+          <a
+            href="https://www.uea.ac.uk/groups-and-centres/employment-systems-and-institutions-group"
+            rel="noopener"
+            target="_blank"
+          >Employment Systems and Institutions<span class="visually-hidden"> (opens in a new tab)</span></a>{' '}
+          research group at Norwich Business School. The work I supervise tends
+          to be quantitative, organisational-psychology in flavour, and tightly scoped around a
+          question that can be answered with a designed study.
+        </p>
       </header>
-    </div>
 
+      <div class="phd-hero__figure fade-in fade-in-2">
+        <ShuhariPath />
+      </div>
+    </div>
+  </section>
+
+  <section class="phd section">
     <div class="container-prose">
-      <p class="lead">
-        I supervise PhD students within the{' '}
-        <a
-          href="https://www.uea.ac.uk/groups-and-centres/employment-systems-and-institutions-group"
-          rel="noopener"
-          target="_blank"
-        >Employment Systems and Institutions<span class="visually-hidden"> (opens in a new tab)</span></a>{' '}
-        research group at Norwich Business School. The work I supervise tends
-        to be quantitative, organisational-psychology in flavour, and tightly scoped around a
-        question that can be answered with a designed study.
-      </p>
+      <div class:list={['phd__status', `phd__status--${site.phdStatus}`]}>
+        <svg class="phd__status-write" viewBox="0 0 44 44" width="38" height="38" fill="none" aria-hidden="true">
+          <!-- self-drawing ensō: brushed, held, dissolved, repeated -->
+          <path class="phd-enso__stroke" d="M36 13 C31 7.5 22 5.5 15 9 C8 12.5 4.5 20 6.5 27.5 C8.5 35 15.5 40 23.5 39 C31.5 38 37.5 32 38.5 24.5 C39.2 18.5 36.5 13.5 31.5 10.8"
+            stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="100"></path>
+        </svg>
+        <div>
+          <p class="phd__status-label">I am always seeking motivated PhD students. If you have a great idea and you are interested in doing a PhD read below.</p>
+          <p class="phd__status-note">{site.phdStatusNote}</p>
+        </div>
+      </div>
 
 
       <h2 class="phd__h2">Topics I can supervise.</h2>
       <p>
-        My research is concentrated in a few areas, and the strongest PhD applications tend to
-        sit squarely in one of them. The following are all in scope, provided the project is
-        well-defined and the candidate has a credible plan for the data and methods:
+        Supervision works best where a project overlaps closely with my own research. The areas
+        below are all good fits, as long as the project has a clear focus and a plausible way of
+        getting the data:
       </p>
       <ul class="phd__themes">
         {themes.map((t) => <li>{t}</li>)}
@@ -158,8 +164,28 @@ const fundingPaths = [
 
 
 <style>
+  .phd-hero {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-5);
+  }
+  .phd-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .phd-hero__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phd {
+    padding-top: var(--space-4);
+  }
+
   .phd__head {
     margin-bottom: 0;
+    max-width: 58ch;
   }
   .phd__title {
     font-family: var(--font-display);
@@ -169,6 +195,17 @@ const fundingPaths = [
     color: var(--colour-ink);
     margin-bottom: var(--space-5);
     letter-spacing: -0.025em;
+  }
+
+  @media (max-width: 880px) {
+    .phd-hero {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-4);
+    }
+    .phd-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
   }
 
   .phd__status {
@@ -237,7 +274,7 @@ const fundingPaths = [
     font-size: var(--step-2);
     line-height: var(--leading-snug);
     color: var(--colour-ink);
-    margin-bottom: var(--space-6);
+    margin-bottom: 0;
   }
 
   .phd__h2 {

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import KumihimoThreads from '~/components/KumihimoThreads.astro';
 import { site } from '~/lib/data';
 
 const themes = [
@@ -71,8 +72,8 @@ const dists = [
   title="Research"
   description={`Research themes, current projects, and methods of ${site.name}, Professor of Work Psychology at the University of East Anglia.`}
 >
-  <section class="research section">
-    <div class="container-wide">
+  <section class="research-hero">
+    <div class="container-wide research-hero__inner">
       <header class="research__head fade-in">
         <p class="eyebrow">Research</p>
         <h1 class="research__title">What I work on, and how.</h1>
@@ -85,6 +86,14 @@ const dists = [
         </p>
       </header>
 
+      <div class="research-hero__figure fade-in fade-in-2">
+        <KumihimoThreads />
+      </div>
+    </div>
+  </section>
+
+  <section class="research section">
+    <div class="container-wide">
       <!-- Themes -->
       <section class="research__section">
         <p class="eyebrow">Themes</p>
@@ -194,9 +203,28 @@ const dists = [
 </BaseLayout>
 
 <style>
+  .research-hero {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-5);
+  }
+  .research-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .research-hero__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .research {
+    padding-top: var(--space-4);
+  }
+
   .research__head {
-    margin-bottom: var(--space-8);
-    max-width: 64ch;
+    margin-bottom: 0;
+    max-width: 58ch;
   }
   .research__title {
     font-family: var(--font-display);
@@ -211,6 +239,17 @@ const dists = [
     font-size: 1.0625rem;
     line-height: var(--leading-loose);
     color: var(--colour-ink-muted);
+  }
+
+  @media (max-width: 880px) {
+    .research-hero {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-4);
+    }
+    .research-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
   }
   .section-heading {
     font-family: var(--font-display);

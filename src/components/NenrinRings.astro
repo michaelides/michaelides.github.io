@@ -1,0 +1,921 @@
+---
+/**
+ * Nenrin (年輪 — tree growth rings) framing a data-driven constellation of
+ * published works across time.
+ *
+ * Sibling to the About page's ensō + density curve and the Work with me page's
+ * Shippō-tsunagi collaboration network:
+ * - Four concentric open ensō-style brush arcs represent career eras (2002–2026),
+ *   populated at build time from publications.yaml.
+ * - Static initial geometry matches `defaultFilter` directly in HTML so it
+ *   displays cleanly with JavaScript disabled, under prefers-reduced-motion,
+ *   and when printed.
+ * - Uses only design-system CSS tokens (no hardcoded colours in JS), so light
+ *   and dark themes switch instantaneously.
+ * - Reacts to `pubs:filter` and `pubs:highlight` events from publications.astro,
+ *   responds gently to pointer hover, and pauses off-screen or in background tabs.
+ */
+
+import type { Publication } from '~/lib/data';
+
+export interface Props {
+  publications: Publication[];
+  defaultFilter?: string;
+}
+
+const { publications, defaultFilter = 'article' } = Astro.props;
+
+const CX = 180;
+const CY = 160;
+
+interface RingConfig {
+  index: number;
+  minYear: number;
+  maxYear: number;
+  radius: number;
+  stroke: string;
+  strokeWidth: number;
+  baseOpacity: number;
+  gapDeg: number;
+  gapWidthDeg: number;
+  phase: number;
+}
+
+const RINGS: RingConfig[] = [
+  {
+    index: 0,
+    minYear: 0,
+    maxYear: 2011,
+    radius: 42,
+    stroke: 'var(--colour-ink-faint)',
+    strokeWidth: 2.1,
+    baseOpacity: 0.46,
+    gapDeg: 138,
+    gapWidthDeg: 46,
+    phase: 0.4,
+  },
+  {
+    index: 1,
+    minYear: 2012,
+    maxYear: 2017,
+    radius: 70,
+    stroke: 'var(--colour-ink-muted)',
+    strokeWidth: 2.5,
+    baseOpacity: 0.52,
+    gapDeg: 236,
+    gapWidthDeg: 42,
+    phase: 1.7,
+  },
+  {
+    index: 2,
+    minYear: 2018,
+    maxYear: 2021,
+    radius: 98,
+    stroke: 'var(--colour-accent-2)',
+    strokeWidth: 3.1,
+    baseOpacity: 0.74,
+    gapDeg: 48,
+    gapWidthDeg: 40,
+    phase: 3.1,
+  },
+  {
+    index: 3,
+    minYear: 2022,
+    maxYear: 9999,
+    radius: 128,
+    stroke: 'var(--colour-accent)',
+    strokeWidth: 3.9,
+    baseOpacity: 0.88,
+    gapDeg: 318,
+    gapWidthDeg: 38,
+    phase: 4.5,
+  },
+];
+
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+/**
+ * Build a smooth open ensō-style brush path with subtle organic growth-ring
+ * modulation so the concentric rings feel hand-brushed rather than mechanical.
+ */
+function buildOrganicArc(ring: RingConfig): string {
+  const startDeg = ring.gapDeg + ring.gapWidthDeg / 2;
+  const sweepDeg = 360 - ring.gapWidthDeg;
+  const steps = 64;
+  const pts: Array<[number, number]> = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const theta = toRad(startDeg + u * sweepDeg);
+    const wobble =
+      1.25 * Math.sin(2 * theta + ring.phase) +
+      0.65 * Math.cos(3 * theta - ring.phase * 0.7);
+    const r = ring.radius + wobble;
+    pts.push([CX + r * Math.cos(theta), CY + r * Math.sin(theta)]);
+  }
+
+  let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+    const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+    d += ` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
+  return d;
+}
+
+/** Deterministic [0, 1) hash from a publication id for subtle organic jitter. */
+function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 10000) / 10000;
+}
+
+const matchesFilter = (type: Publication['type'], filter: string) =>
+  filter === 'all' ||
+  (filter === 'report' ? type === 'report' || type === 'preprint' : type === filter);
+
+const ringForYear = (year: number): RingConfig => {
+  for (const ring of RINGS) {
+    if (year >= ring.minYear && year <= ring.maxYear) return ring;
+  }
+  return RINGS[RINGS.length - 1];
+};
+
+const buckets: Publication[][] = RINGS.map(() => []);
+for (const pub of publications) {
+  buckets[ringForYear(pub.year).index].push(pub);
+}
+for (const bucket of buckets) {
+  bucket.sort((a, b) => {
+    if (a.year !== b.year) return a.year - b.year;
+    const da = a.date ?? '';
+    const db = b.date ?? '';
+    if (da !== db) return da < db ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
+interface DotDef {
+  id: string;
+  type: Publication['type'];
+  year: number;
+  ring: number;
+  x: number;
+  y: number;
+  r: number;
+  fill: string;
+  activeOpacity: number;
+  recessedOpacity: number;
+  isDefault: boolean;
+  hasAward: boolean;
+}
+
+const dots: DotDef[] = [];
+
+for (let k = 0; k < RINGS.length; k++) {
+  const ring = RINGS[k];
+  const bucket = buckets[k];
+  const n = bucket.length;
+  const padDeg = 12;
+  const startDeg = ring.gapDeg + ring.gapWidthDeg / 2 + padDeg;
+  const usableSweep = 360 - ring.gapWidthDeg - padDeg * 2;
+
+  for (let i = 0; i < n; i++) {
+    const pub = bucket[i];
+    const h = hashId(pub.id);
+    const frac = n <= 1 ? 0.5 : i / (n - 1);
+    const angleDeg = startDeg + frac * usableSweep + (h - 0.5) * 1.4;
+    const theta = toRad(angleDeg);
+
+    // Place works on alternating inner/outer orbital banks straddling each ring
+    // so dots keep crisp negative space (ma) off the brush strokes and never merge into them.
+    const side = i % 2 === 0 ? -1 : 1;
+    const bankOffset = 6.6 + h * 2.8;
+    const wobble =
+      1.25 * Math.sin(2 * theta + ring.phase) +
+      0.65 * Math.cos(3 * theta - ring.phase * 0.7);
+    const r = ring.radius + wobble + side * bankOffset;
+
+    const isArticle = pub.type === 'article';
+    const isSage =
+      pub.type === 'chapter' || pub.type === 'report' || pub.type === 'preprint';
+
+    dots.push({
+      id: pub.id,
+      type: pub.type,
+      year: pub.year,
+      ring: k,
+      x: CX + r * Math.cos(theta),
+      y: CY + r * Math.sin(theta),
+      r: isArticle ? 2.8 : isSage ? 2.45 : 2.05,
+      fill: isArticle
+        ? 'var(--colour-accent)'
+        : isSage
+          ? 'var(--colour-accent-2)'
+          : 'var(--colour-ink-muted)',
+      activeOpacity: isArticle ? 0.9 : isSage ? 0.86 : 0.74,
+      recessedOpacity: 0.14,
+      isDefault: matchesFilter(pub.type, defaultFilter),
+      hasAward: Boolean(pub.award),
+    });
+  }
+}
+
+const ringArcs = RINGS.map((ring) => {
+  const hasDefaultActive = dots.some((d) => d.ring === ring.index && d.isDefault);
+  return {
+    ...ring,
+    d: buildOrganicArc(ring),
+    initialOpacity: hasDefaultActive ? ring.baseOpacity : ring.baseOpacity * 0.45,
+  };
+});
+---
+
+<div class="nenrin" data-nenrin data-default-filter={defaultFilter} aria-hidden="true">
+  <svg viewBox="0 0 360 320" width="360" height="320">
+    <!-- Subtle warm radial ink wash behind the growth rings -->
+    <circle
+      class="nenrin__wash"
+      cx={CX}
+      cy={CY}
+      r="134"
+      fill="var(--colour-accent)"
+      opacity="0.045"
+    />
+
+    <!-- Faint psychometric reference axes & edge ticks -->
+    <g class="nenrin__axes" stroke="var(--motif-stroke)" stroke-width="0.9">
+      <line x1="26" y1={CY} x2="334" y2={CY} stroke-dasharray="2 6" />
+      <line x1={CX} y1="14" x2={CX} y2="306" stroke-dasharray="2 6" />
+      <line x1={CX - 128} y1={CY - 3} x2={CX - 128} y2={CY + 3} />
+      <line x1={CX + 128} y1={CY - 3} x2={CX + 128} y2={CY + 3} />
+      <line x1={CX - 3} y1={CY - 128} x2={CX + 3} y2={CY - 128} />
+      <line x1={CX - 3} y1={CY + 128} x2={CX + 3} y2={CY + 128} />
+    </g>
+
+    <!-- Quiet radial compass sightline + ring bead that sweeps softly under the pointer -->
+    <g class="nenrin__compass">
+      <line
+        class="nenrin__sightline"
+        data-nenrin-sightline
+        x1={CX}
+        y1={CY}
+        x2={CX}
+        y2={CY}
+        stroke="var(--colour-accent)"
+        stroke-width="1"
+        stroke-dasharray="2 4"
+        stroke-linecap="round"
+        stroke-opacity="0"
+      />
+      <circle
+        class="nenrin__sight-bead"
+        data-nenrin-bead
+        cx={CX}
+        cy={CY}
+        r="3.2"
+        fill="none"
+        stroke="var(--colour-accent)"
+        stroke-width="1.2"
+        stroke-opacity="0"
+      />
+    </g>
+
+    <!-- Concentric filter ripple (expands quietly when the filter changes) -->
+    <circle
+      class="nenrin__ripple"
+      data-nenrin-ripple
+      cx={CX}
+      cy={CY}
+      r="42"
+      fill="none"
+      stroke="var(--colour-accent)"
+      stroke-width="1.1"
+      stroke-opacity="0"
+    />
+
+    <!-- Four concentric open ensō-style growth rings (Nenrin) -->
+    <g class="nenrin__rings">
+      {ringArcs.map((ring) => (
+        <g
+          class="nenrin__ring-group"
+          data-ring-group={ring.index}
+          data-radius={ring.radius}
+          data-base-opacity={ring.baseOpacity}
+          data-base-width={ring.strokeWidth}
+        >
+          <path
+            class={`nenrin__arc nenrin__arc--${ring.index}`}
+            data-ring-arc={ring.index}
+            d={ring.d}
+            fill="none"
+            stroke={ring.stroke}
+            stroke-width={ring.strokeWidth}
+            stroke-opacity={ring.initialOpacity}
+            stroke-linecap="round"
+          />
+        </g>
+      ))}
+    </g>
+
+    <!-- Central pith mark + breathing halo -->
+    <g class="nenrin__pith">
+      <circle
+        class="nenrin__pith-ring"
+        data-pith-ring
+        cx={CX}
+        cy={CY}
+        r="8.5"
+        fill="none"
+        stroke="var(--colour-accent)"
+        stroke-opacity="0.28"
+        stroke-width="1"
+      />
+      <circle
+        cx={CX}
+        cy={CY}
+        r="2.6"
+        fill="var(--colour-accent)"
+        fill-opacity="0.88"
+      />
+    </g>
+
+    <!-- Real publication constellation (all works from publications.yaml) -->
+    <g class="nenrin__dots">
+      {dots.map((d) => (
+        <g
+          class="nenrin__dot"
+          data-pub-dot
+          data-pub-id={d.id}
+          data-type={d.type}
+          data-ring={d.ring}
+          data-active={d.isDefault ? '1' : '0'}
+          data-active-opacity={d.activeOpacity}
+          data-recessed-opacity={d.recessedOpacity}
+          data-base-r={d.r}
+        >
+          {d.hasAward && (
+            <circle
+              class="nenrin__award-ring"
+              data-dot-award
+              cx={d.x.toFixed(2)}
+              cy={d.y.toFixed(2)}
+              r="6.2"
+              fill="none"
+              stroke="var(--colour-accent)"
+              stroke-width="1"
+              stroke-opacity={d.isDefault ? '0.45' : '0.1'}
+            />
+          )}
+          <circle
+            class="nenrin__dot-base"
+            data-dot-base
+            cx={d.x.toFixed(2)}
+            cy={d.y.toFixed(2)}
+            r={d.r.toFixed(2)}
+            fill={d.fill}
+            fill-opacity={d.isDefault ? d.activeOpacity : d.recessedOpacity}
+          />
+          <circle
+            class="nenrin__dot-glow"
+            data-dot-glow
+            cx={d.x.toFixed(2)}
+            cy={d.y.toFixed(2)}
+            r={(d.r + 0.65).toFixed(2)}
+            fill="var(--colour-accent)"
+            fill-opacity="0"
+          />
+        </g>
+      ))}
+    </g>
+
+    <!-- Expanding vermilion echo ring for Random paper highlight -->
+    <circle
+      class="nenrin__pulse"
+      data-nenrin-pulse
+      cx={CX}
+      cy={CY}
+      r="4"
+      fill="none"
+      stroke="var(--colour-accent)"
+      stroke-width="1.3"
+      stroke-opacity="0"
+    />
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-nenrin]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const CX = 180;
+    const CY = 160;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const wash = root.querySelector<SVGCircleElement>('.nenrin__wash');
+    const dotsGroup = root.querySelector<SVGGElement>('.nenrin__dots');
+    const pithGroup = root.querySelector<SVGGElement>('.nenrin__pith');
+    const pithRing = root.querySelector<SVGCircleElement>('[data-pith-ring]');
+    const sightline = root.querySelector<SVGLineElement>('[data-nenrin-sightline]');
+    const sightBead = root.querySelector<SVGCircleElement>('[data-nenrin-bead]');
+    const rippleEl = root.querySelector<SVGCircleElement>('[data-nenrin-ripple]');
+    const pulseEl = root.querySelector<SVGCircleElement>('[data-nenrin-pulse]');
+
+    interface RingSim {
+      index: number;
+      group: SVGGElement;
+      arc: SVGPathElement;
+      radius: number;
+      baseOpacity: number;
+      baseWidth: number;
+      targetOpacityScale: number;
+      opacityScale: number;
+      hover: number;
+      swayDeg: number;
+    }
+
+    const ringGroups = Array.from(root.querySelectorAll<SVGGElement>('[data-ring-group]'));
+    const rings: RingSim[] = ringGroups
+      .map((group) => {
+        const index = Number(group.dataset.ringGroup);
+        const arc = group.querySelector<SVGPathElement>('[data-ring-arc]');
+        if (!arc) return null;
+        const baseOpacity = Number(group.dataset.baseOpacity || '0.6');
+        const initialOpacity = Number(arc.getAttribute('stroke-opacity') || baseOpacity);
+        const initialScale = baseOpacity > 0 ? initialOpacity / baseOpacity : 1;
+        return {
+          index,
+          group,
+          arc,
+          radius: Number(group.dataset.radius || '80'),
+          baseOpacity,
+          baseWidth: Number(group.dataset.baseWidth || '2.5'),
+          targetOpacityScale: initialScale,
+          opacityScale: initialScale,
+          hover: 0,
+          swayDeg: 0,
+        };
+      })
+      .filter((r): r is RingSim => r !== null);
+
+    interface DotSim {
+      id: string;
+      ring: number;
+      baseEl: SVGCircleElement;
+      glowEl: SVGCircleElement;
+      awardEl: SVGCircleElement | null;
+      bx: number;
+      by: number;
+      x: number;
+      y: number;
+      baseR: number;
+      activeOpacity: number;
+      recessedOpacity: number;
+      targetActive: number;
+      active: number;
+      glow: number;
+      ax: number;
+      ay: number;
+      fx: number;
+      fy: number;
+      px: number;
+      py: number;
+    }
+
+    const dotNodes = Array.from(root.querySelectorAll<SVGGElement>('[data-pub-dot]'));
+    const simDots: DotSim[] = dotNodes
+      .map((g, i) => {
+        const baseEl = g.querySelector<SVGCircleElement>('[data-dot-base]');
+        const glowEl = g.querySelector<SVGCircleElement>('[data-dot-glow]');
+        const awardEl = g.querySelector<SVGCircleElement>('[data-dot-award]');
+        if (!baseEl || !glowEl) return null;
+        const bx = Number(baseEl.getAttribute('cx'));
+        const by = Number(baseEl.getAttribute('cy'));
+        const isActive = g.dataset.active === '1' ? 1 : 0;
+        return {
+          id: g.dataset.pubId || '',
+          ring: Number(g.dataset.ring || '0'),
+          baseEl,
+          glowEl,
+          awardEl,
+          bx,
+          by,
+          x: bx,
+          y: by,
+          baseR: Number(g.dataset.baseR || '2.4'),
+          activeOpacity: Number(g.dataset.activeOpacity || '0.86'),
+          recessedOpacity: Number(g.dataset.recessedOpacity || '0.14'),
+          targetActive: isActive,
+          active: isActive,
+          glow: 0,
+          ax: 1.0 + ((i * 7) % 4) * 0.22,
+          ay: 1.0 + ((i * 5) % 4) * 0.22,
+          fx: 0.36 + ((i * 11) % 7) * 0.04,
+          fy: 0.32 + ((i * 13) % 7) * 0.04,
+          px: i * 1.13,
+          py: i * 1.97,
+        };
+      })
+      .filter((d): d is DotSim => d !== null);
+
+    const dotById = new Map<string, DotSim>();
+    for (const d of simDots) {
+      if (d.id) dotById.set(d.id, d);
+    }
+
+    // Track filter ripple and Random-paper highlight pulse
+    let rippleStart = -1;
+    let highlightDot: DotSim | null = null;
+    let highlightStart = -1;
+    let reducedHighlightTimer: number | undefined;
+
+    function applyStaticState() {
+      for (const ring of rings) {
+        ring.opacityScale = ring.targetOpacityScale;
+        ring.arc.setAttribute(
+          'stroke-opacity',
+          (ring.baseOpacity * ring.opacityScale).toFixed(3),
+        );
+      }
+      for (const d of simDots) {
+        d.active = d.targetActive;
+        const op = d.recessedOpacity + (d.activeOpacity - d.recessedOpacity) * d.active;
+        const rad = d.baseR * (0.86 + 0.14 * d.active);
+        d.baseEl.setAttribute('fill-opacity', op.toFixed(3));
+        d.baseEl.setAttribute('r', rad.toFixed(2));
+        if (d.awardEl) {
+          d.awardEl.setAttribute('stroke-opacity', (0.1 + 0.35 * d.active).toFixed(3));
+        }
+      }
+    }
+
+    function updateFilterVisibility(visibleIds: string[]) {
+      const visibleSet = new Set(visibleIds);
+      const ringCounts = [0, 0, 0, 0];
+
+      for (const d of simDots) {
+        const match = visibleSet.has(d.id);
+        d.targetActive = match ? 1 : 0;
+        if (match && d.ring >= 0 && d.ring < ringCounts.length) {
+          ringCounts[d.ring] += 1;
+        }
+      }
+
+      for (const ring of rings) {
+        const count = ringCounts[ring.index] ?? 0;
+        ring.targetOpacityScale = count > 0 ? 1 : 0.42;
+      }
+
+      if (reduced) {
+        applyStaticState();
+      } else {
+        rippleStart = performance.now();
+      }
+    }
+
+    function triggerHighlight(id: string) {
+      const dot = dotById.get(id) ?? null;
+      highlightDot = dot;
+
+      if (reduced) {
+        if (reducedHighlightTimer) window.clearTimeout(reducedHighlightTimer);
+        if (pulseEl && dot) {
+          pulseEl.setAttribute('cx', dot.bx.toFixed(2));
+          pulseEl.setAttribute('cy', dot.by.toFixed(2));
+          pulseEl.setAttribute('r', '8.5');
+          pulseEl.setAttribute('stroke-opacity', '0.85');
+          reducedHighlightTimer = window.setTimeout(() => {
+            pulseEl.setAttribute('stroke-opacity', '0');
+          }, 3500);
+        }
+      } else if (dot) {
+        highlightStart = performance.now();
+      }
+    }
+
+    window.addEventListener('pubs:filter', (evt) => {
+      const detail = (evt as CustomEvent<{ visibleIds?: string[] }>).detail;
+      if (detail && Array.isArray(detail.visibleIds)) {
+        updateFilterVisibility(detail.visibleIds);
+      }
+    });
+
+    window.addEventListener('pubs:highlight', (evt) => {
+      const detail = (evt as CustomEvent<{ id?: string }>).detail;
+      if (detail?.id) {
+        triggerHighlight(detail.id);
+      }
+    });
+
+    if (!reduced) {
+      // Sequential outward brush-draw of the four concentric arcs on load
+      rings.forEach((ring, idx) => {
+        const len = ring.arc.getTotalLength();
+        ring.arc.style.strokeDasharray = `${len}`;
+        ring.arc.style.strokeDashoffset = `${len}`;
+        ring.arc.getBoundingClientRect();
+        const duration = 1220 + idx * 80;
+        const delay = idx * 145;
+        ring.arc.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        requestAnimationFrame(() => {
+          ring.arc.style.strokeDashoffset = '0';
+        });
+      });
+
+      // Gentle fade-in of the wash, central pith, and publication constellation
+      [wash, pithGroup, dotsGroup].forEach((el, idx) => {
+        if (!el) return;
+        const target = idx === 0 ? '0.045' : '1';
+        el.style.opacity = '0';
+        el.getBoundingClientRect();
+        el.style.transition = `opacity 880ms cubic-bezier(0.22, 1, 0.36, 1) ${300 + idx * 130}ms`;
+        requestAnimationFrame(() => {
+          el.style.opacity = target;
+        });
+      });
+
+      let pointerActive = false;
+      let pointerX = CX;
+      let pointerY = CY;
+      let hoverAmount = 0;
+      let sightAngle = -Math.PI * 0.25;
+      let sightLen = 98;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerX = ((e.clientX - rect.left) / rect.width) * 360;
+        pointerY = ((e.clientY - rect.top) / rect.height) * 320;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const render = (now: number) => {
+        const targetHover = pointerActive ? 1 : 0;
+        hoverAmount += (targetHover - hoverAmount) * 0.09;
+
+        const pdx = pointerX - CX;
+        const pdy = pointerY - CY;
+        const pDist = Math.hypot(pdx, pdy);
+        const pAngle = Math.atan2(pdy, pdx);
+
+        // Smooth radial compass sightline & ring bead tracking shortest angular delta
+        if (sightline) {
+          let nearestRingR = 98;
+          let nearestRingDist = Infinity;
+          for (let k = 0; k < rings.length; k++) {
+            const dist = Math.abs(pDist - rings[k].radius);
+            if (dist < nearestRingDist) {
+              nearestRingDist = dist;
+              nearestRingR = rings[k].radius;
+            }
+          }
+          if (pointerActive && pDist > 6) {
+            let delta = pAngle - sightAngle;
+            while (delta > Math.PI) delta -= Math.PI * 2;
+            while (delta < -Math.PI) delta += Math.PI * 2;
+            sightAngle += delta * 0.14;
+            sightLen += (nearestRingR - sightLen) * 0.14;
+          }
+          const sx = CX + Math.cos(sightAngle) * sightLen;
+          const sy = CY + Math.sin(sightAngle) * sightLen;
+          sightline.setAttribute('x2', sx.toFixed(2));
+          sightline.setAttribute('y2', sy.toFixed(2));
+          const sightOp = hoverAmount * 0.34;
+          sightline.setAttribute('stroke-opacity', sightOp.toFixed(3));
+          if (sightBead) {
+            sightBead.setAttribute('cx', sx.toFixed(2));
+            sightBead.setAttribute('cy', sy.toFixed(2));
+            sightBead.setAttribute('r', (2.6 + hoverAmount * 2.2).toFixed(2));
+            sightBead.setAttribute('stroke-opacity', (hoverAmount * 0.65).toFixed(3));
+          }
+        }
+
+        // Subtle concentric water-ripple on filter change
+        if (rippleEl) {
+          if (rippleStart > 0) {
+            const elapsed = (now - rippleStart) / 960;
+            if (elapsed >= 1) {
+              rippleStart = -1;
+              rippleEl.setAttribute('stroke-opacity', '0');
+            } else {
+              const eased = 1 - Math.pow(1 - elapsed, 3);
+              const rr = 26 + eased * 116;
+              const rop = Math.sin(elapsed * Math.PI) * 0.24;
+              rippleEl.setAttribute('r', rr.toFixed(2));
+              rippleEl.setAttribute('stroke-opacity', rop.toFixed(3));
+            }
+          }
+        }
+
+        // Growth rings: calm breathing + subtle nearest-ring lift & sway on hover
+        for (let k = 0; k < rings.length; k++) {
+          const ring = rings[k];
+          ring.opacityScale += (ring.targetOpacityScale - ring.opacityScale) * 0.08;
+
+          let targetRingHover = 0;
+          let targetSway = 0;
+          if (pointerActive) {
+            const distToRing = Math.abs(pDist - ring.radius);
+            const proximity = Math.max(0, 1 - distToRing / 38);
+            targetRingHover = proximity * proximity;
+            targetSway = Math.cos(pAngle + k * 0.9) * targetRingHover * 2.8;
+          }
+          ring.hover += (targetRingHover - ring.hover) * 0.09;
+          ring.swayDeg += (targetSway - ring.swayDeg) * 0.08;
+
+          const idleRot = Math.sin(t * 0.28 + k * 1.35) * 0.55;
+          const idleScale = 1 + Math.sin(t * 0.48 + k * 1.1) * 0.005;
+          const rot = idleRot + ring.swayDeg;
+          const scale = idleScale + ring.hover * 0.018;
+
+          ring.group.setAttribute(
+            'transform',
+            `translate(${CX} ${CY}) rotate(${rot.toFixed(3)}) scale(${scale.toFixed(4)}) translate(${-CX} ${-CY})`,
+          );
+
+          const strokeOp = Math.min(
+            0.98,
+            ring.baseOpacity * ring.opacityScale + ring.hover * 0.2,
+          );
+          const strokeW = ring.baseWidth + ring.hover * 0.75;
+          ring.arc.setAttribute('stroke-opacity', strokeOp.toFixed(3));
+          ring.arc.setAttribute('stroke-width', strokeW.toFixed(2));
+        }
+
+        // Central pith halo gentle pulse
+        if (pithRing) {
+          const pithProximity = pointerActive ? Math.max(0, 1 - pDist / 60) : 0;
+          const pr = 8.5 + Math.sin(t * 0.85) * 0.75 + pithProximity * 2.0;
+          const pop = 0.28 + pithProximity * 0.32;
+          pithRing.setAttribute('r', pr.toFixed(2));
+          pithRing.setAttribute('stroke-opacity', pop.toFixed(3));
+        }
+
+        // Publication constellation dots
+        const highlightAge = highlightStart > 0 ? (now - highlightStart) / 3500 : -1;
+        if (highlightAge >= 1) {
+          highlightStart = -1;
+          highlightDot = null;
+          if (pulseEl) pulseEl.setAttribute('stroke-opacity', '0');
+        }
+
+        for (let i = 0; i < simDots.length; i++) {
+          const d = simDots[i];
+          d.active += (d.targetActive - d.active) * 0.1;
+
+          const driftScale = 0.45 + 0.55 * d.active;
+          const idleX = d.bx + Math.sin(t * d.fx + d.px) * d.ax * driftScale;
+          const idleY = d.by + Math.cos(t * d.fy + d.py) * d.ay * driftScale;
+
+          let targetX = idleX;
+          let targetY = idleY;
+          let targetGlow = 0;
+
+          if (pointerActive) {
+            const dx = pointerX - idleX;
+            const dy = pointerY - idleY;
+            const dist = Math.hypot(dx, dy);
+            const inf = Math.max(0, 1 - dist / 104);
+            const pull = inf * inf;
+            const pullStrength = 0.16 * (0.25 + 0.75 * d.active);
+            targetX = idleX + Math.max(-6, Math.min(6, dx * pull * pullStrength));
+            targetY = idleY + Math.max(-6, Math.min(6, dy * pull * pullStrength));
+            targetGlow = pull * (0.24 + 0.76 * d.active);
+          }
+
+          if (highlightDot === d && highlightAge >= 0 && highlightAge < 1) {
+            targetGlow = Math.max(targetGlow, 0.95 * (1 - highlightAge * 0.35));
+          }
+
+          d.x += (targetX - d.x) * 0.085;
+          d.y += (targetY - d.y) * 0.085;
+          d.glow += (targetGlow - d.glow) * 0.11;
+
+          const cx = d.x.toFixed(2);
+          const cy = d.y.toFixed(2);
+          const baseOp = d.recessedOpacity + (d.activeOpacity - d.recessedOpacity) * d.active;
+          const baseRad = d.baseR * (0.86 + 0.14 * d.active) + d.glow * 0.75;
+
+          d.baseEl.setAttribute('cx', cx);
+          d.baseEl.setAttribute('cy', cy);
+          d.baseEl.setAttribute('r', baseRad.toFixed(2));
+          d.baseEl.setAttribute('fill-opacity', baseOp.toFixed(3));
+
+          d.glowEl.setAttribute('cx', cx);
+          d.glowEl.setAttribute('cy', cy);
+          d.glowEl.setAttribute('r', (baseRad + 1.1 + d.glow * 1.4).toFixed(2));
+          d.glowEl.setAttribute('fill-opacity', (d.glow * 0.55).toFixed(3));
+
+          if (d.awardEl) {
+            d.awardEl.setAttribute('cx', cx);
+            d.awardEl.setAttribute('cy', cy);
+            const awardOp = 0.1 + 0.36 * d.active + d.glow * 0.35;
+            d.awardEl.setAttribute('stroke-opacity', Math.min(0.9, awardOp).toFixed(3));
+          }
+        }
+
+        // Expanding echo ring around the Random-paper dot
+        if (pulseEl && highlightDot && highlightAge >= 0 && highlightAge < 1) {
+          const cycle = (highlightAge * 2) % 1;
+          const easeCycle = 1 - Math.pow(1 - cycle, 2.5);
+          const fadeOut = 1 - highlightAge * 0.45;
+          pulseEl.setAttribute('cx', highlightDot.x.toFixed(2));
+          pulseEl.setAttribute('cy', highlightDot.y.toFixed(2));
+          pulseEl.setAttribute('r', (4 + easeCycle * 13).toFixed(2));
+          pulseEl.setAttribute(
+            'stroke-opacity',
+            ((1 - easeCycle) * 0.85 * fadeOut).toFixed(3),
+          );
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = (now: number) => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.016;
+        render(now);
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render(performance.now());
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .nenrin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .nenrin svg {
+    width: min(280px, 69vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  @media print {
+    .nenrin__arc {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+    .nenrin__wash,
+    .nenrin__pith,
+    .nenrin__dots {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .nenrin__wash {
+      opacity: 0.045 !important;
+    }
+    .nenrin__compass,
+    .nenrin__ripple,
+    .nenrin__pulse {
+      display: none;
+    }
+  }
+</style>

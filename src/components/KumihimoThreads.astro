@@ -1,0 +1,717 @@
+---
+/**
+ * Kumihimo (組紐 — braided silk cord) — four interwoven calligraphic strands
+ * representing the four recurring research threads.
+ *
+ * Sibling to the About ensō + density curve, Work with me Shippō-tsunagi
+ * network, and Publications Nenrin growth rings:
+ * - Four smooth silk strands weave over and under one another with subtle
+ *   paper-coloured crossing breaks, faint measurement ticks, and quiet
+ *   intersection nodes.
+ * - Static initial geometry is rendered directly in HTML so it displays cleanly
+ *   with JavaScript disabled, under prefers-reduced-motion, and when printed.
+ * - Uses only design-system CSS tokens (no hardcoded colours in JS), so light
+ *   and dark themes switch instantaneously.
+ * - Pauses its animation loop whenever off-screen or when the tab is hidden.
+ */
+
+const X0 = 24;
+const X1 = 336;
+const CY = 125;
+const STEPS = 72;
+const OMEGA = 2.48 * Math.PI;
+const PHASE_BASE = 0.24 * Math.PI;
+
+interface StrandConfig {
+  index: number;
+  stroke: string;
+  width: number;
+  opacity: number;
+  amp: number;
+  phase: number;
+  harmonic: number;
+  driftSpeed: number;
+  driftPhase: number;
+}
+
+const STRANDS: StrandConfig[] = [
+  {
+    index: 0,
+    stroke: 'var(--colour-accent)',
+    width: 3.3,
+    opacity: 0.92,
+    amp: 52,
+    phase: PHASE_BASE + 0.0,
+    harmonic: 0.05,
+    driftSpeed: 0.55,
+    driftPhase: 0.3,
+  },
+  {
+    index: 1,
+    stroke: 'var(--colour-accent-2)',
+    width: 2.8,
+    opacity: 0.84,
+    amp: 48,
+    phase: PHASE_BASE + Math.PI * 0.5,
+    harmonic: -0.05,
+    driftSpeed: 0.48,
+    driftPhase: 1.8,
+  },
+  {
+    index: 2,
+    stroke: 'var(--colour-ink-muted)',
+    width: 2.2,
+    opacity: 0.66,
+    amp: 44,
+    phase: PHASE_BASE + Math.PI * 1.0,
+    harmonic: 0.04,
+    driftSpeed: 0.42,
+    driftPhase: 3.2,
+  },
+  {
+    index: 3,
+    stroke: 'var(--colour-ink-faint)',
+    width: 1.8,
+    opacity: 0.52,
+    amp: 40,
+    phase: PHASE_BASE + Math.PI * 1.5,
+    harmonic: -0.04,
+    driftSpeed: 0.38,
+    driftPhase: 4.7,
+  },
+];
+
+function evalStrandY(s: StrandConfig, u: number): number {
+  const env = 0.52 + 0.48 * Math.sin(Math.PI * u);
+  const theta = u * OMEGA + s.phase;
+  const wave = Math.sin(theta) + s.harmonic * Math.sin(2 * theta);
+  return CY + wave * s.amp * env;
+}
+
+function buildSmoothPath(pts: Array<[number, number]>): string {
+  let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+    const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+    d += ` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
+  return d;
+}
+
+const staticPoints: Array<Array<[number, number]>> = STRANDS.map((s) => {
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const u = i / STEPS;
+    pts.push([X0 + u * (X1 - X0), evalStrandY(s, u)]);
+  }
+  return pts;
+});
+
+const strandPaths = STRANDS.map((s, idx) => ({
+  ...s,
+  d: buildSmoothPath(staticPoints[idx]),
+}));
+
+interface CrossingDef {
+  id: number;
+  a: number;
+  b: number;
+  over: number;
+  x: number;
+  y: number;
+  u: number;
+  bridgeD: string;
+  isAccent: boolean;
+}
+
+const crossings: CrossingDef[] = [];
+const pairs: Array<[number, number]> = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [1, 2],
+  [1, 3],
+  [2, 3],
+];
+
+function buildBridgePath(strand: StrandConfig, uCenter: number): string {
+  const halfU = 0.022;
+  const u0 = Math.max(0, uCenter - halfU);
+  const u1 = Math.min(1, uCenter + halfU);
+  const segPts: Array<[number, number]> = [];
+  const segSteps = 6;
+  for (let i = 0; i <= segSteps; i++) {
+    const u = u0 + (i / segSteps) * (u1 - u0);
+    segPts.push([X0 + u * (X1 - X0), evalStrandY(strand, u)]);
+  }
+  return buildSmoothPath(segPts);
+}
+
+for (const [a, b] of pairs) {
+  let pairCount = 0;
+  for (let i = 1; i < STEPS - 1; i++) {
+    const d0 = staticPoints[a][i][1] - staticPoints[b][i][1];
+    const d1 = staticPoints[a][i + 1][1] - staticPoints[b][i + 1][1];
+    if ((d0 <= 0 && d1 > 0) || (d0 >= 0 && d1 < 0)) {
+      const denom = Math.abs(d0 - d1) || 1;
+      const frac = Math.abs(d0) / denom;
+      const u = (i + frac) / STEPS;
+      if (u < 0.04 || u > 0.96) continue;
+      const x = X0 + u * (X1 - X0);
+      const y =
+        staticPoints[a][i][1] +
+        (staticPoints[a][i + 1][1] - staticPoints[a][i][1]) * frac;
+      const over = pairCount % 2 === 0 ? a : b;
+      crossings.push({
+        id: crossings.length,
+        a,
+        b,
+        over,
+        x,
+        y,
+        u,
+        bridgeD: buildBridgePath(STRANDS[over], u),
+        isAccent: a === 0 || b === 0,
+      });
+      pairCount += 1;
+    }
+  }
+}
+
+// Render back-to-front so primary vermilion strand naturally leads
+const renderOrder = [...strandPaths].reverse();
+---
+
+<div class="kumihimo" data-kumihimo aria-hidden="true">
+  <svg viewBox="0 0 360 250" width="360" height="250">
+    <defs>
+      <radialGradient id="kumihimo-bokashi" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.075" />
+        <stop offset="62%" stop-color="var(--colour-accent)" stop-opacity="0.025" />
+        <stop offset="100%" stop-color="var(--colour-accent)" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Feathered bokashi ink-wash behind the central braid convergence -->
+    <ellipse
+      class="kumihimo__wash"
+      cx="180"
+      cy={CY}
+      rx="156"
+      ry="86"
+      fill="url(#kumihimo-bokashi)"
+    />
+
+    <!-- Faint loom / psychometric measurement axes & station ticks -->
+    <g class="kumihimo__axes" stroke="var(--motif-stroke)" stroke-width="0.9">
+      <line x1="16" y1={CY} x2="344" y2={CY} stroke-dasharray="2 6" />
+      <line x1="98" y1="36" x2="98" y2="214" stroke-dasharray="2 6" />
+      <line x1="180" y1="28" x2="180" y2="222" stroke-dasharray="2 6" />
+      <line x1="262" y1="36" x2="262" y2="214" stroke-dasharray="2 6" />
+      <line x1="24" y1={CY - 4} x2="24" y2={CY + 4} />
+      <line x1="336" y1={CY - 4} x2="336" y2={CY + 4} />
+    </g>
+
+    <!-- Quiet vertical measurement hairline + strand beads on pointer hover -->
+    <g class="kumihimo__probe">
+      <line
+        class="kumihimo__probe-line"
+        data-probe-line
+        x1="180"
+        y1="28"
+        x2="180"
+        y2="222"
+        stroke="var(--colour-accent)"
+        stroke-width="0.95"
+        stroke-dasharray="2 4"
+        stroke-linecap="round"
+        stroke-opacity="0"
+      />
+      {STRANDS.map((s) => (
+        <circle
+          class="kumihimo__probe-bead"
+          data-probe-bead={s.index}
+          cx="180"
+          cy={CY}
+          r="2.4"
+          fill="var(--colour-paper)"
+          stroke={s.stroke}
+          stroke-width="1.35"
+          opacity="0"
+        />
+      ))}
+    </g>
+
+    <!-- Four interwoven silk strands -->
+    <g class="kumihimo__strands">
+      {renderOrder.map((s) => (
+        <path
+          class={`kumihimo__strand kumihimo__strand--${s.index}`}
+          data-strand={s.index}
+          d={s.d}
+          fill="none"
+          stroke={s.stroke}
+          stroke-width={s.width}
+          stroke-opacity={s.opacity}
+          stroke-linecap="round"
+        />
+      ))}
+    </g>
+
+    <!-- Over-and-under braid crossings (paper knockout + top silk bridge) -->
+    <g class="kumihimo__bridges">
+      {crossings.map((c) => {
+        const overStrand = STRANDS[c.over];
+        return (
+          <g
+            class="kumihimo__bridge"
+            data-bridge={c.id}
+            data-a={c.a}
+            data-b={c.b}
+            data-over={c.over}
+          >
+            <path
+              class="kumihimo__bridge-cut"
+              data-bridge-cut
+              d={c.bridgeD}
+              fill="none"
+              stroke="var(--colour-paper)"
+              stroke-width={(overStrand.width + 4.0).toFixed(2)}
+              stroke-linecap="butt"
+            />
+            <path
+              class="kumihimo__bridge-top"
+              data-bridge-top
+              d={c.bridgeD}
+              fill="none"
+              stroke={overStrand.stroke}
+              stroke-width={overStrand.width}
+              stroke-opacity={overStrand.opacity}
+              stroke-linecap="butt"
+            />
+          </g>
+        );
+      })}
+    </g>
+
+    <!-- Subtle intersection nodes at the braid crossings -->
+    <g class="kumihimo__nodes">
+      {crossings.map((c) => (
+        <g
+          class="kumihimo__node"
+          data-cross-node={c.id}
+          data-a={c.a}
+          data-b={c.b}
+          data-accent={c.isAccent ? '1' : '0'}
+        >
+          <circle
+            class="kumihimo__node-ring"
+            data-cross-ring
+            cx={c.x.toFixed(2)}
+            cy={c.y.toFixed(2)}
+            r="5.5"
+            fill="none"
+            stroke="var(--colour-accent)"
+            stroke-width="1"
+            stroke-opacity="0"
+          />
+          <circle
+            class="kumihimo__node-dot"
+            data-cross-dot
+            cx={c.x.toFixed(2)}
+            cy={c.y.toFixed(2)}
+            r={c.isAccent ? '2.15' : '1.75'}
+            fill={c.isAccent ? 'var(--colour-accent)' : 'var(--colour-ink-muted)'}
+            fill-opacity={c.isAccent ? '0.45' : '0.3'}
+          />
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-kumihimo]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!reduced) {
+      const X0 = 24;
+      const X1 = 336;
+      const CY = 125;
+      const STEPS = 68;
+      const OMEGA = 2.48 * Math.PI;
+      const PHASE_BASE = 0.24 * Math.PI;
+
+      interface StrandRuntime {
+        index: number;
+        el: SVGPathElement;
+        bead: SVGCircleElement | null;
+        baseWidth: number;
+        baseOpacity: number;
+        amp: number;
+        phase: number;
+        harmonic: number;
+        driftSpeed: number;
+        driftPhase: number;
+        hover: number;
+        bow: number;
+      }
+
+      const configs = [
+        { index: 0, baseWidth: 3.3, baseOpacity: 0.92, amp: 52, phase: PHASE_BASE + 0.0,          harmonic: 0.05,  driftSpeed: 0.55, driftPhase: 0.3 },
+        { index: 1, baseWidth: 2.8, baseOpacity: 0.84, amp: 48, phase: PHASE_BASE + Math.PI * 0.5, harmonic: -0.05, driftSpeed: 0.48, driftPhase: 1.8 },
+        { index: 2, baseWidth: 2.2, baseOpacity: 0.66, amp: 44, phase: PHASE_BASE + Math.PI * 1.0, harmonic: 0.04,  driftSpeed: 0.42, driftPhase: 3.2 },
+        { index: 3, baseWidth: 1.8, baseOpacity: 0.52, amp: 40, phase: PHASE_BASE + Math.PI * 1.5, harmonic: -0.04, driftSpeed: 0.38, driftPhase: 4.7 },
+      ];
+
+      const strands: StrandRuntime[] = configs
+        .map((cfg) => {
+          const el = root.querySelector<SVGPathElement>(`[data-strand="${cfg.index}"]`);
+          const bead = root.querySelector<SVGCircleElement>(`[data-probe-bead="${cfg.index}"]`);
+          if (!el) return null;
+          return { ...cfg, el, bead, hover: 0, bow: 0 };
+        })
+        .filter((s): s is StrandRuntime => s !== null);
+
+      const wash = root.querySelector<SVGEllipseElement>('.kumihimo__wash');
+      const bridgesGroup = root.querySelector<SVGGElement>('.kumihimo__bridges');
+      const nodesGroup = root.querySelector<SVGGElement>('.kumihimo__nodes');
+      const probeLine = root.querySelector<SVGLineElement>('[data-probe-line]');
+
+      interface BridgeRuntime {
+        a: number;
+        b: number;
+        over: number;
+        cutEl: SVGPathElement;
+        topEl: SVGPathElement;
+        ringEl: SVGCircleElement;
+        dotEl: SVGCircleElement;
+        isAccent: boolean;
+        glow: number;
+      }
+
+      const bridgeNodes = Array.from(root.querySelectorAll<SVGGElement>('[data-bridge]'));
+      const crossNodes = Array.from(root.querySelectorAll<SVGGElement>('[data-cross-node]'));
+
+      const bridges: BridgeRuntime[] = bridgeNodes
+        .map((bg, idx) => {
+          const cutEl = bg.querySelector<SVGPathElement>('[data-bridge-cut]');
+          const topEl = bg.querySelector<SVGPathElement>('[data-bridge-top]');
+          const cn = crossNodes[idx];
+          const ringEl = cn?.querySelector<SVGCircleElement>('[data-cross-ring]');
+          const dotEl = cn?.querySelector<SVGCircleElement>('[data-cross-dot]');
+          if (!cutEl || !topEl || !ringEl || !dotEl) return null;
+          return {
+            a: Number(bg.dataset.a),
+            b: Number(bg.dataset.b),
+            over: Number(bg.dataset.over),
+            cutEl,
+            topEl,
+            ringEl,
+            dotEl,
+            isAccent: cn.dataset.accent === '1',
+            glow: 0,
+          };
+        })
+        .filter((b): b is BridgeRuntime => b !== null);
+
+      // Sequential brush-draw of the 4 silk strands left-to-right on load
+      strands.forEach((s, idx) => {
+        const len = s.el.getTotalLength();
+        s.el.style.strokeDasharray = `${len}`;
+        s.el.style.strokeDashoffset = `${len}`;
+        s.el.getBoundingClientRect();
+        const duration = 1280 + idx * 70;
+        const delay = idx * 140;
+        s.el.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        requestAnimationFrame(() => {
+          s.el.style.strokeDashoffset = '0';
+        });
+        // Clear dasharray after brush-draw completes so live hover bowing never clips
+        window.setTimeout(() => {
+          s.el.style.transition = '';
+          s.el.style.strokeDasharray = '';
+          s.el.style.strokeDashoffset = '';
+        }, duration + delay + 80);
+      });
+
+      [wash, bridgesGroup, nodesGroup].forEach((el, idx) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.getBoundingClientRect();
+        el.style.transition = `opacity 820ms cubic-bezier(0.22, 1, 0.36, 1) ${340 + idx * 150}ms`;
+        requestAnimationFrame(() => {
+          el.style.opacity = '1';
+        });
+      });
+
+      let pointerActive = false;
+      let pointerX = 180;
+      let pointerY = CY;
+      let probeX = 180;
+      let hoverAmount = 0;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerX = ((e.clientX - rect.left) / rect.width) * 360;
+        pointerY = ((e.clientY - rect.top) / rect.height) * 250;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const evalY = (s: StrandRuntime, u: number, time: number, bowX: number): number => {
+        const x = X0 + u * (X1 - X0);
+        const env = 0.52 + 0.48 * Math.sin(Math.PI * u);
+        const phaseShift = Math.sin(time * s.driftSpeed + s.driftPhase) * 0.055;
+        const ampBreath = 1 + Math.sin(time * (s.driftSpeed * 0.72) + s.driftPhase) * 0.032;
+        const theta = u * OMEGA + s.phase + phaseShift;
+        const wave = Math.sin(theta) + s.harmonic * Math.sin(2 * theta);
+        const baseY = CY + wave * s.amp * ampBreath * env;
+        const dx = x - bowX;
+        const bowEnvelope = Math.exp(-(dx * dx) / (2 * 56 * 56));
+        return baseY + s.bow * bowEnvelope;
+      };
+
+      const buildPath = (pts: Array<[number, number]>): string => {
+        let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+          const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+          d += ` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
+        return d;
+      };
+
+      const bridgesByPair = new Map<string, BridgeRuntime[]>();
+      for (const br of bridges) {
+        const key = `${br.a}-${br.b}`;
+        const list = bridgesByPair.get(key) ?? [];
+        list.push(br);
+        bridgesByPair.set(key, list);
+      }
+
+      const render = () => {
+        const targetHover = pointerActive ? 1 : 0;
+        hoverAmount += (targetHover - hoverAmount) * 0.09;
+
+        const clampedPx = Math.max(X0, Math.min(X1, pointerX));
+        probeX += (clampedPx - probeX) * 0.14;
+        const uProbe = (probeX - X0) / (X1 - X0);
+
+        // Update each strand's hover attraction & silk tension bow
+        let maxStrandHover = 0;
+        for (let k = 0; k < strands.length; k++) {
+          const s = strands[k];
+          let targetStrandHover = 0;
+          let targetBow = 0;
+          if (pointerActive) {
+            const restY = evalY(s, uProbe, t, probeX) - s.bow;
+            const dy = pointerY - restY;
+            const distY = Math.abs(dy);
+            const inf = Math.max(0, 1 - distY / 54);
+            targetStrandHover = inf * inf;
+            targetBow = Math.max(-10.5, Math.min(10.5, dy * targetStrandHover * 0.34));
+          }
+          s.hover += (targetStrandHover - s.hover) * 0.1;
+          s.bow += (targetBow - s.bow) * 0.1;
+          if (s.hover > maxStrandHover) maxStrandHover = s.hover;
+        }
+
+        // Sample all 4 strands for this frame
+        const framePts: Array<Array<[number, number]>> = strands.map((s) => {
+          const pts: Array<[number, number]> = [];
+          for (let i = 0; i <= STEPS; i++) {
+            const u = i / STEPS;
+            pts.push([X0 + u * (X1 - X0), evalY(s, u, t, probeX)]);
+          }
+          return pts;
+        });
+
+        // Update full strand paths, hover lift, and vertical probe beads
+        for (let k = 0; k < strands.length; k++) {
+          const s = strands[k];
+          s.el.setAttribute('d', buildPath(framePts[k]));
+
+          const dimOthers = maxStrandHover * (1 - s.hover) * 0.14;
+          const opacity = Math.max(
+            0.25,
+            Math.min(0.98, s.baseOpacity + s.hover * 0.14 - dimOthers),
+          );
+          const width = s.baseWidth + s.hover * 0.72;
+          s.el.setAttribute('stroke-opacity', opacity.toFixed(3));
+          s.el.setAttribute('stroke-width', width.toFixed(2));
+
+          if (s.bead) {
+            const by = evalY(s, uProbe, t, probeX);
+            s.bead.setAttribute('cx', probeX.toFixed(2));
+            s.bead.setAttribute('cy', by.toFixed(2));
+            s.bead.setAttribute('r', (2.2 + s.hover * 1.1).toFixed(2));
+            s.bead.setAttribute('opacity', (hoverAmount * (0.45 + s.hover * 0.5)).toFixed(3));
+          }
+        }
+
+        if (probeLine) {
+          probeLine.setAttribute('x1', probeX.toFixed(2));
+          probeLine.setAttribute('x2', probeX.toFixed(2));
+          probeLine.setAttribute('stroke-opacity', (hoverAmount * 0.28).toFixed(3));
+        }
+
+        // Recompute crossings per pair so over/under weave stays locked to its exact strands
+        for (const [key, pairBridges] of bridgesByPair.entries()) {
+          const [a, b] = key.split('-').map(Number);
+          let matchIdx = 0;
+
+          for (let i = 1; i < STEPS - 1; i++) {
+            const d0 = framePts[a][i][1] - framePts[b][i][1];
+            const d1 = framePts[a][i + 1][1] - framePts[b][i + 1][1];
+            if ((d0 <= 0 && d1 > 0) || (d0 >= 0 && d1 < 0)) {
+              const denom = Math.abs(d0 - d1) || 1;
+              const frac = Math.abs(d0) / denom;
+              const u = (i + frac) / STEPS;
+              if (u < 0.02 || u > 0.98) continue;
+              if (matchIdx >= pairBridges.length) break;
+
+              const br = pairBridges[matchIdx];
+              const overStrand = strands[br.over];
+              const halfU = 0.022;
+              const u0 = Math.max(0, u - halfU);
+              const u1 = Math.min(1, u + halfU);
+              const segPts: Array<[number, number]> = [];
+              for (let j = 0; j <= 6; j++) {
+                const su = u0 + (j / 6) * (u1 - u0);
+                segPts.push([X0 + su * (X1 - X0), evalY(overStrand, su, t, probeX)]);
+              }
+              const bridgeD = buildPath(segPts);
+              const dimOthers = maxStrandHover * (1 - overStrand.hover) * 0.14;
+              const overOpacity = Math.max(
+                0.25,
+                Math.min(0.98, overStrand.baseOpacity + overStrand.hover * 0.14 - dimOthers),
+              );
+              const overWidth = overStrand.baseWidth + overStrand.hover * 0.72;
+
+              br.cutEl.setAttribute('d', bridgeD);
+              br.cutEl.setAttribute('stroke-width', (overWidth + 4.0).toFixed(2));
+              br.topEl.setAttribute('d', bridgeD);
+              br.topEl.setAttribute('stroke-width', overWidth.toFixed(2));
+              br.topEl.setAttribute('stroke-opacity', overOpacity.toFixed(3));
+
+              const cx = X0 + u * (X1 - X0);
+              const cy =
+                framePts[a][i][1] + (framePts[a][i + 1][1] - framePts[a][i][1]) * frac;
+
+              let targetGlow = 0;
+              if (pointerActive) {
+                const dist = Math.hypot(pointerX - cx, pointerY - cy);
+                const prox = Math.max(0, 1 - dist / 88);
+                const strandBoost = Math.max(strands[br.a].hover, strands[br.b].hover) * 0.45;
+                targetGlow = Math.min(1, prox * prox + strandBoost);
+              }
+              br.glow += (targetGlow - br.glow) * 0.12;
+
+              const baseR = br.isAccent ? 2.15 : 1.75;
+              const baseOp = br.isAccent ? 0.45 : 0.3;
+              br.dotEl.setAttribute('cx', cx.toFixed(2));
+              br.dotEl.setAttribute('cy', cy.toFixed(2));
+              br.dotEl.setAttribute('r', (baseR + br.glow * 1.05).toFixed(2));
+              br.dotEl.setAttribute(
+                'fill-opacity',
+                Math.min(0.95, baseOp + br.glow * 0.55).toFixed(3),
+              );
+
+              br.ringEl.setAttribute('cx', cx.toFixed(2));
+              br.ringEl.setAttribute('cy', cy.toFixed(2));
+              br.ringEl.setAttribute('r', (5.0 + br.glow * 2.6).toFixed(2));
+              br.ringEl.setAttribute('stroke-opacity', (br.glow * 0.52).toFixed(3));
+
+              matchIdx += 1;
+            }
+          }
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = () => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.015;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render();
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .kumihimo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .kumihimo svg {
+    width: min(320px, 82vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  @media print {
+    .kumihimo__strand {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+    .kumihimo__wash,
+    .kumihimo__bridges,
+    .kumihimo__nodes {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .kumihimo__probe {
+      display: none;
+    }
+  }
+</style>

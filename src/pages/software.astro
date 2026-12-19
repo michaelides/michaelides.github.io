@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import KumikoJoinery from '~/components/KumikoJoinery.astro';
 import { site } from '~/lib/data';
 
 const software = [
@@ -46,20 +47,28 @@ const software = [
   title="Software"
   description={`Software by ${site.name}: facet, an R package for Generalizability Theory; lavaan and APIM teaching sites; and ESI, an AI research assistant for MSc and doctoral students.`}
 >
-  <section class="section container-prose">
-    <div class="software__head">
-      <p class="eyebrow">Software</p>
-      <h1 class="section-heading">Open-source work.</h1>
-      <p class="software__sub">
-        A short list of the things I have built and maintain in the open: an R
-        package for generalizability theory, two free teaching sites built with
-        Quarto, and ESI, an AI research assistant for MSc and doctoral students
-        in organisational psychology. All four are released under open
-        licences; please cite the teaching sites if you use them in your own
-        teaching.
-      </p>
-    </div>
+  <section class="software-hero">
+    <div class="container-wide software-hero__inner">
+      <header class="software__head fade-in">
+        <p class="eyebrow">Software</p>
+        <h1 class="software__heading">Open-source work.</h1>
+        <p class="software__sub">
+          A short list of the things I have built and maintain in the open: an R
+          package for generalizability theory, two free teaching sites built with
+          Quarto, and ESI, an AI research assistant for MSc and doctoral students
+          in organisational psychology. All four are released under open
+          licences; please cite the teaching sites if you use them in your own
+          teaching.
+        </p>
+      </header>
 
+      <div class="software-hero__figure fade-in fade-in-2">
+        <KumikoJoinery />
+      </div>
+    </div>
+  </section>
+
+  <section class="software section container-prose">
     <ol class="selected">
       {software.map((item, i) => (
         <li class="selected__item reveal" data-glyph={item.id}>
@@ -130,24 +139,74 @@ const software = [
   </section>
 </BaseLayout>
 
-<style>
-  .software__head {
-    margin-bottom: var(--space-7);
+<script>
+  const items = document.querySelectorAll<HTMLElement>('.selected__item[data-glyph]');
+  if (items.length > 0) {
+    const emitFocus = (id: string | null) => {
+      window.dispatchEvent(new CustomEvent('software:focus', { detail: { id } }));
+    };
+
+    items.forEach((item) => {
+      const id = item.dataset.glyph || null;
+      item.addEventListener('pointerenter', () => emitFocus(id));
+      item.addEventListener('pointerleave', () => emitFocus(null));
+      item.addEventListener('focusin', () => emitFocus(id));
+      item.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget as Node | null;
+        if (!next || !item.contains(next)) emitFocus(null);
+      });
+    });
   }
-  .section-heading {
+</script>
+
+<style>
+  .software-hero {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-4);
+  }
+  .software-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .software-hero__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .software {
+    padding-top: var(--space-4);
+  }
+
+  .software__head {
+    margin-bottom: 0;
+    max-width: 58ch;
+  }
+  .software__heading {
     font-family: var(--font-display);
-    font-size: var(--step-4);
-    font-weight: 400;
+    font-size: var(--step-5);
+    font-weight: 300;
+    line-height: var(--leading-tight);
     color: var(--colour-ink);
-    margin-bottom: var(--space-5);
-    letter-spacing: var(--tracking-tight);
-    line-height: var(--leading-snug);
+    margin-bottom: var(--space-4);
+    letter-spacing: -0.025em;
   }
   .software__sub {
-    font-size: 1rem;
+    font-size: 1.0625rem;
     color: var(--colour-ink-muted);
     line-height: var(--leading-loose);
-    max-width: 56ch;
+  }
+
+  @media (max-width: 880px) {
+    .software-hero {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-3);
+    }
+    .software-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
   }
 
   /* Numbered list - mirrors the home page's selected publications pattern */

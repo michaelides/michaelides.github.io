@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import NenrinRings from '~/components/NenrinRings.astro';
 import { site, publications } from '~/lib/data';
 import { normaliseSearch } from '~/lib/format';
 
@@ -112,8 +113,8 @@ const worksJsonLd = publications
   description={`Full list of ${publications.length} publications and other research outputs by ${site.name}.`}
   jsonLd={worksJsonLd}
 >
-  <section class="pubs section">
-    <div class="container-wide">
+  <section class="pubs-hero">
+    <div class="container-wide pubs-hero__inner">
       <header class="pubs__head fade-in">
         <p class="eyebrow">Publications</p>
         <h1 class="pubs__title">Everything I've published</h1>
@@ -124,6 +125,14 @@ const worksJsonLd = publications
         </p>
       </header>
 
+      <div class="pubs-hero__figure fade-in fade-in-2">
+        <NenrinRings publications={publications} defaultFilter={DEFAULT_FILTER} />
+      </div>
+    </div>
+  </section>
+
+  <section class="pubs section">
+    <div class="container-wide">
       <!-- Stats strip -->
       <dl class="pubs__stats fade-in fade-in-2" aria-label="Publication statistics">
         <div class="pubs__stat">
@@ -182,6 +191,7 @@ const worksJsonLd = publications
               {byYear.get(year)!.map((p) => (
                 <li
                   class="pubs__entry"
+                  data-pub-id={p.id}
                   data-type={p.type}
                   hidden={!isDefault(p)}
                   data-year={p.year}
@@ -335,6 +345,18 @@ const worksJsonLd = publications
           ? `Showing all ${total} works.`
           : `Showing ${visible.length} of ${total} works.`
     );
+
+    window.dispatchEvent(
+      new CustomEvent('pubs:filter', {
+        detail: {
+          filter: activeFilter,
+          query,
+          visibleIds: visible
+            .map((e) => e.dataset.pubId)
+            .filter((id): id is string => Boolean(id)),
+        },
+      }),
+    );
   }
 
   function announce(message: string) {
@@ -407,6 +429,13 @@ const worksJsonLd = publications
       pick.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       pick.focus({ preventScroll: true });
       announce(`Picked at random: ${pick.dataset.title || 'a publication'}.`);
+      if (pick.dataset.pubId) {
+        window.dispatchEvent(
+          new CustomEvent('pubs:highlight', {
+            detail: { id: pick.dataset.pubId },
+          }),
+        );
+      }
 
       window.setTimeout(() => {
         pick.classList.remove('is-highlight');
@@ -417,9 +446,28 @@ const worksJsonLd = publications
 </script>
 
 <style>
+  .pubs-hero {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-4);
+  }
+  .pubs-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .pubs-hero__figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pubs {
+    padding-top: var(--space-4);
+  }
+
   .pubs__head {
-    margin-bottom: var(--space-6);
-    max-width: 64ch;
+    margin-bottom: 0;
+    max-width: 58ch;
   }
   h1.pubs__title {
     font-family: var(--font-display);
@@ -434,6 +482,17 @@ const worksJsonLd = publications
     font-size: 1.0625rem;
     line-height: var(--leading-loose);
     color: var(--colour-ink-muted);
+  }
+
+  @media (max-width: 880px) {
+    .pubs-hero {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-3);
+    }
+    .pubs-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
   }
 
   /* Stats strip */
