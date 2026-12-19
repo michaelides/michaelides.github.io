@@ -36,8 +36,8 @@ lastUpdated: '2026-12-16'
 # the two strings are the only place this wording lives.
 #   open | closed | seasonal
 phdStatus: open
-phdStatusLabel: Open for 2026/27 entry
-phdStatusNote: I am currently welcoming applications for PhD supervision starting in the 2026/27 academic year.
+phdStatusLabel: Open for 2027-28 entry
+phdStatusNote: I am currently welcoming applications for PhD supervision starting in the 2027-28 academic year.
 
 # Defaults for content collections
 defaultNewsType: note

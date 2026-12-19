@@ -8,7 +8,16 @@ import { site, publications } from '~/lib/data';
 /* Selected publications for the home page                                   */
 /* ------------------------------------------------------------------------- */
 
-const selected = [
+const selected: Array<{
+  year: number;
+  authors: string;
+  authorList: string[];
+  title: string;
+  venue: string;
+  doi?: string;
+  award?: string;
+  gloss: string;
+}> = [
   {
     year: 2026,
     authors: 'Petrou, P., den Dulk, L., & Michaelides, G.',
@@ -19,13 +28,13 @@ const selected = [
     gloss: 'A field intervention showing that helping employees deliberately shape their non-work time improves work outcomes, with younger workers benefiting most.',
   },
   {
-    year: 2016,
-    authors: 'Jackson, D. J. R., Michaelides, G., Dewberry, C., & Kim, Y. J.',
-    authorList: ['Jackson, D. J. R.', 'Michaelides, G.', 'Dewberry, C.', 'Kim, Y. J.'],
-    title: 'Everything that you have ever been told about assessment center ratings is confounded',
-    venue: 'Journal of Applied Psychology',
-    doi: '10.1037/apl0000102',
-    gloss: 'A widely-cited paper that re-examined the statistical foundations of assessment centres and reset the conversation about what we can actually conclude from rating data.',
+    year: 2026,
+    authors: 'Petrou, P., El Khawli, E., Hamrick, A. B., & Michaelides, G.',
+    authorList: ['Petrou, P.', 'El Khawli, E.', 'Hamrick, A. B.', 'Michaelides, G.'],
+    title: "When one's leisure positively transforms others: An actor–partner interdependence model of actor leisure crafting and partner work creativity",
+    venue: 'Journal of Organizational Behavior',
+    doi: '10.1002/job.70136',
+    gloss: "A dyadic study of dual-earner couples showing that one partner's leisure crafting crosses over to the other's creativity at work through cognitive flexibility, especially when couples share positive leisure experiences.",
   },
   {
     year: 2020,
@@ -34,7 +43,7 @@ const selected = [
     title: 'The implications of unconfounding multisource performance ratings',
     venue: 'Journal of Applied Psychology',
     doi: '10.1037/apl0000434',
-    gloss: 'Building on that thread: a closer look at how the standard approach to combining multi-source ratings has been quietly misleading, and what to do instead.',
+    gloss: 'A closer look at how the standard approach to combining multi-source ratings has been quietly misleading, and what to do instead.',
   },
   {
     year: 2024,
@@ -46,14 +55,13 @@ const selected = [
     gloss: 'A model explaining why integrating work and life is not always better than keeping them apart, and what predicts the difference.',
   },
   {
-    year: 2024,
-    authors: 'Fitzhugh, H., Michaelides, G., Daniels, K., Connolly, S., & Nasamu, E.',
-    authorList: ['Fitzhugh, H.', 'Michaelides, G.', 'Daniels, K.', 'Connolly, S.', 'Nasamu, E.'],
-    title: 'Mindfulness for performance and wellbeing in the police',
-    venue: 'Review of Public Personnel Administration',
-    award: 'Best Paper Award 2024',
-    doi: '10.1177/0734371X231155794',
-    gloss: 'Work with the College of Policing on a mindfulness programme that improved both wellbeing and operational performance, recognised as the journal\'s best paper of the year.',
+    year: 2026,
+    authors: 'Michailidis, E., Xanthopoulou, D., & Michaelides, G.',
+    authorList: ['Michailidis, E.', 'Xanthopoulou, D.', 'Michaelides, G.'],
+    title: 'Daily workplace embitterment and work-related rumination during off-job time: Illegitimate tasks as antecedents and the buffering role of appreciation',
+    venue: 'Work & Stress',
+    doi: '10.1080/02678373.2025.2484761',
+    gloss: 'A daily diary study showing that unreasonable tasks trigger workplace embitterment and carry over into off-job affective rumination and poorer detachment on days when colleague appreciation is low.',
   },
 ];
 
