@@ -1,0 +1,454 @@
+---
+/**
+ * Orizuru (折り鶴 — folded paper messenger crane) — minimal faceted origami
+ * planes gliding along a dashed calligraphic flight arc across quiet negative
+ * space.
+ *
+ * Sibling to About's ensō, Research's Kumihimo, Publications' Nenrin,
+ * Software's Kumiko, PhD Supervision's Shuhari, Work with me's Shippō-tsunagi,
+ * and News's Tanzaku:
+ * - Static initial geometry is rendered directly in HTML so it displays cleanly
+ *   with JavaScript disabled, under prefers-reduced-motion, and when printed.
+ * - Uses design-system CSS tokens (no hardcoded colours in JS), so light and
+ *   dark themes switch instantaneously.
+ * - Gently breathes on its wings at rest, glides forward along its trajectory
+ *   on pointer hover or `contact:focus` events from contact links below, and
+ *   pauses its loop off-screen or when the tab is hidden.
+ */
+---
+
+<div class="orizuru" data-orizuru aria-hidden="true">
+  <svg viewBox="0 0 360 250" width="360" height="250">
+    <defs>
+      <radialGradient id="orizuru-halo" cx="54%" cy="46%" r="50%">
+        <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.13" />
+        <stop offset="56%" stop-color="var(--colour-accent-2)" stop-opacity="0.045" />
+        <stop offset="100%" stop-color="var(--colour-accent-2)" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Atmospheric bokashi halo behind the soaring crane -->
+    <ellipse
+      class="orizuru__fade orizuru__glow"
+      data-crane-glow
+      cx="188"
+      cy="118"
+      rx="128"
+      ry="82"
+      fill="url(#orizuru-halo)"
+      opacity="0.82"
+    />
+
+    <!-- Quiet dashed horizon & vertical calibration ticks -->
+    <g stroke="var(--motif-stroke)" stroke-width="0.9">
+      <line x1="34" y1="216" x2="326" y2="216" stroke-dasharray="2 6" />
+      <line x1="34" y1="210" x2="34" y2="222" />
+      <line x1="326" y1="210" x2="326" y2="222" />
+    </g>
+
+    <!-- Calligraphic flight trajectory arc -->
+    <path
+      class="orizuru__fade"
+      data-crane-trail
+      d="M 42 198 C 82 188, 108 172, 128 156 M 274 78 C 292 66, 308 56, 326 48"
+      fill="none"
+      stroke="var(--colour-accent)"
+      stroke-width="1.25"
+      stroke-dasharray="3.5 5.5"
+      stroke-opacity="0.42"
+      stroke-linecap="round"
+    />
+
+    <!-- Delicate trailing ink specks behind the tail -->
+    <g class="orizuru__fade" data-crane-specks fill="var(--colour-accent)" fill-opacity="0.45">
+      <circle cx="62" cy="191" r="1.4" />
+      <circle cx="80" cy="184" r="1.8" />
+      <circle cx="101" cy="175" r="1.2" />
+    </g>
+
+    <!-- Subtle destination dot on the upper-right flight margin -->
+    <circle
+      class="orizuru__fade"
+      data-crane-dest
+      cx="326"
+      cy="48"
+      r="2.6"
+      fill="none"
+      stroke="var(--colour-accent)"
+      stroke-width="1.1"
+      stroke-opacity="0.46"
+    />
+
+    <!-- Soft cast shadow below gliding crane -->
+    <ellipse
+      class="orizuru__shadow orizuru__fade"
+      data-crane-shadow
+      cx="182"
+      cy="216"
+      rx="58"
+      ry="5.5"
+      opacity="1"
+    />
+
+    <!-- Origami crane assembly -->
+    <g class="orizuru__body" data-crane-body transform="translate(0 0)">
+      <!-- Far wing (pivots slightly behind near wing for paper depth) -->
+      <g data-crane-wing-far transform="translate(182 126) rotate(0) translate(-182 -126)">
+        <polygon
+          points="196,120 174,126 196,46"
+          fill="var(--colour-accent-2-soft)"
+          stroke="var(--colour-accent-2)"
+          stroke-width="1.15"
+          stroke-opacity="0.78"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="174,126 154,128 196,46"
+          fill="var(--colour-paper-deep)"
+          stroke="var(--colour-accent-2)"
+          stroke-width="1.05"
+          stroke-opacity="0.6"
+          stroke-linejoin="round"
+        />
+      </g>
+
+      <!-- Tail planes (sweeping crisply upward-left) -->
+      <g class="orizuru__tail">
+        <polygon
+          points="156,127 142,146 84,88"
+          fill="var(--colour-paper-raise)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.1"
+          stroke-opacity="0.62"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="142,146 150,136 84,88"
+          fill="var(--colour-paper-deep)"
+          stroke="var(--colour-ink-faint)"
+          stroke-width="0.9"
+          stroke-opacity="0.45"
+          stroke-linejoin="round"
+        />
+      </g>
+
+      <!-- Slender folded neck & head/beak -->
+      <g class="orizuru__neck">
+        <polygon
+          points="214,132 198,118 248,74"
+          fill="var(--colour-paper-raise)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.15"
+          stroke-opacity="0.68"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="214,132 238,88 248,74"
+          fill="var(--colour-paper-deep)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.05"
+          stroke-opacity="0.54"
+          stroke-linejoin="round"
+        />
+        <!-- Crisp folded origami head & downward-angled beak -->
+        <polygon
+          points="248,74 236,80 245,91 279,86"
+          fill="var(--colour-paper-raise)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.15"
+          stroke-opacity="0.72"
+          stroke-linejoin="round"
+        />
+        <!-- Subtle vermilion ridge line along crest to beak -->
+        <line
+          x1="248"
+          y1="74"
+          x2="279"
+          y2="86"
+          stroke="var(--colour-accent)"
+          stroke-width="1.35"
+          stroke-opacity="0.78"
+          stroke-linecap="round"
+        />
+      </g>
+
+      <!-- Central folded body diamond (keel) -->
+      <g class="orizuru__core">
+        <polygon
+          points="142,146 178,162 192,132 156,127"
+          fill="var(--colour-paper-deep)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.15"
+          stroke-opacity="0.62"
+          stroke-linejoin="round"
+        />
+        <!-- Single vermilion inner-fold accent facet -->
+        <polygon
+          data-crane-accent
+          points="178,162 214,132 192,132"
+          fill="var(--colour-accent)"
+          fill-opacity="0.82"
+          stroke="var(--colour-accent)"
+          stroke-width="1"
+          stroke-opacity="0.9"
+          stroke-linejoin="round"
+        />
+      </g>
+
+      <!-- Near wing (dominant crisp foreground paper plane) -->
+      <g data-crane-wing-near transform="translate(178 134) rotate(0) translate(-178 -134)">
+        <polygon
+          points="206,130 180,136 138,54"
+          fill="var(--colour-paper-raise)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.25"
+          stroke-opacity="0.76"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="180,136 144,144 138,54"
+          fill="var(--colour-paper-deep)"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.1"
+          stroke-opacity="0.58"
+          stroke-linejoin="round"
+        />
+        <!-- Delicate interior fold highlight -->
+        <line
+          x1="138"
+          y1="54"
+          x2="180"
+          y2="136"
+          stroke="var(--colour-accent)"
+          stroke-width="0.9"
+          stroke-opacity="0.34"
+          stroke-linecap="round"
+        />
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-orizuru]');
+  const svg = root?.querySelector<SVGSVGElement>('svg');
+
+  if (root && svg) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const body = root.querySelector<SVGGElement>('[data-crane-body]');
+    const wingNear = root.querySelector<SVGGElement>('[data-crane-wing-near]');
+    const wingFar = root.querySelector<SVGGElement>('[data-crane-wing-far]');
+    const trail = root.querySelector<SVGPathElement>('[data-crane-trail]');
+    const specks = root.querySelector<SVGGElement>('[data-crane-specks]');
+    const dest = root.querySelector<SVGCircleElement>('[data-crane-dest]');
+    const glow = root.querySelector<SVGEllipseElement>('[data-crane-glow]');
+    const shadow = root.querySelector<SVGEllipseElement>('[data-crane-shadow]');
+    const accent = root.querySelector<SVGPolygonElement>('[data-crane-accent]');
+
+    const CHANNEL_WEIGHT: Record<string, number> = {
+      email: 1,
+      orcid: 0.56,
+      'google scholar': 0.48,
+      linkedin: 0.46,
+      github: 0.52,
+      researchgate: 0.42,
+      'uea research portal': 0.44,
+    };
+
+    let focusGlide = 0;
+
+    function applyEmphasis(amount: number) {
+      if (trail) trail.setAttribute('stroke-opacity', Math.min(0.95, 0.42 + amount * 0.45).toFixed(3));
+      if (specks) specks.setAttribute('fill-opacity', Math.min(0.92, 0.45 + amount * 0.4).toFixed(3));
+      if (dest) {
+        dest.setAttribute('r', (2.6 + amount * 1.8).toFixed(2));
+        dest.setAttribute('stroke-opacity', Math.min(0.95, 0.46 + amount * 0.46).toFixed(3));
+      }
+      if (glow) glow.setAttribute('opacity', Math.min(1, 0.8 + amount * 0.2).toFixed(3));
+      if (accent) accent.setAttribute('fill-opacity', Math.min(0.98, 0.82 + amount * 0.14).toFixed(3));
+    }
+
+    window.addEventListener('contact:focus', (evt) => {
+      const detail = (evt as CustomEvent<{ channel?: string | null }>).detail;
+      const ch = detail?.channel ? detail.channel.toLowerCase() : '';
+      focusGlide = ch && ch in CHANNEL_WEIGHT ? CHANNEL_WEIGHT[ch] : 0;
+      if (reduced) {
+        applyEmphasis(focusGlide);
+      }
+    });
+
+    if (!reduced) {
+      // Gentle entrance reveal for atmospheric & trajectory layers
+      const fadeEls = Array.from(root.querySelectorAll<SVGElement>('.orizuru__fade'));
+      fadeEls.forEach((el) => {
+        const restOp = el.getAttribute('opacity') || '1';
+        el.style.opacity = '0';
+        el.getBoundingClientRect();
+        el.style.transition = 'opacity 760ms cubic-bezier(0.22, 1, 0.36, 1) 180ms';
+        requestAnimationFrame(() => {
+          el.style.opacity = restOp;
+        });
+        window.setTimeout(() => {
+          el.style.transition = '';
+          el.style.opacity = '';
+        }, 1020);
+      });
+
+      if (body) {
+        body.style.opacity = '0';
+        body.getBoundingClientRect();
+        body.style.transition = 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1)';
+        requestAnimationFrame(() => {
+          body.style.opacity = '1';
+        });
+        window.setTimeout(() => {
+          body.style.transition = '';
+          body.style.opacity = '';
+        }, 760);
+      }
+
+      let pointerActive = false;
+      let pointerY = 125;
+      let hoverAmt = 0;
+      let glideAmt = 0;
+      let tiltAmt = 0;
+      let t = 0;
+
+      root.addEventListener('pointermove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerY = ((e.clientY - rect.top) / rect.height) * 250;
+        pointerActive = true;
+      });
+
+      root.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+
+      const render = () => {
+        const targetHover = pointerActive ? 1 : 0;
+        hoverAmt += (targetHover - hoverAmt) * 0.085;
+
+        const targetGlide = Math.max(focusGlide, hoverAmt * 0.92);
+        glideAmt += (targetGlide - glideAmt) * 0.08;
+
+        const targetTilt = pointerActive ? ((pointerY - 125) / 125) * 4 : 0;
+        tiltAmt += (targetTilt - tiltAmt) * 0.08;
+
+        const bob = Math.sin(t * 1.15) * (3.2 + glideAmt * 1.6);
+        const wingPhase = Math.sin(t * (1.55 + glideAmt * 0.55));
+        const tx = glideAmt * 16;
+        const ty = -glideAmt * 11 + bob;
+        const rot = -glideAmt * 3.5 + tiltAmt;
+
+        if (body) {
+          body.setAttribute(
+            'transform',
+            `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) rotate(${rot.toFixed(2)} 184 128)`,
+          );
+        }
+
+        const nearRot = wingPhase * (4.5 + glideAmt * 5.2);
+        const nearSy = 1 - Math.abs(wingPhase) * 0.045 + glideAmt * 0.02;
+        const farRot = -wingPhase * (3.8 + glideAmt * 4.5);
+        const farSy = 1 + wingPhase * 0.035;
+
+        if (wingNear) {
+          wingNear.setAttribute(
+            'transform',
+            `translate(178 134) rotate(${nearRot.toFixed(2)}) scale(1 ${nearSy.toFixed(3)}) translate(-178 -134)`,
+          );
+        }
+        if (wingFar) {
+          wingFar.setAttribute(
+            'transform',
+            `translate(182 126) rotate(${farRot.toFixed(2)}) scale(1 ${farSy.toFixed(3)}) translate(-182 -126)`,
+          );
+        }
+
+        applyEmphasis(glideAmt);
+
+        if (shadow) {
+          shadow.setAttribute('cx', (182 + tx * 0.65).toFixed(1));
+          shadow.setAttribute('rx', (58 - glideAmt * 8).toFixed(1));
+          shadow.setAttribute('opacity', Math.max(0.45, 1 - glideAmt * 0.36).toFixed(3));
+        }
+      };
+
+      let frame = 0;
+      let onScreen = true;
+      let tabVisible = !document.hidden;
+      const shouldRun = () => onScreen && tabVisible;
+
+      const tick = () => {
+        if (!shouldRun()) {
+          frame = 0;
+          return;
+        }
+        t += 0.016;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const sync = () => {
+        if (shouldRun()) {
+          if (!frame) frame = requestAnimationFrame(tick);
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { threshold: 0 },
+      ).observe(root);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        sync();
+      });
+
+      render();
+      sync();
+    }
+  }
+</script>
+
+<style>
+  .orizuru {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* pan-y, not none: allow vertical touch scrolling across the figure */
+    touch-action: pan-y;
+  }
+
+  .orizuru svg {
+    width: min(320px, 82vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  .orizuru__shadow {
+    fill: var(--colour-ink);
+    fill-opacity: 0.065;
+  }
+
+  :global([data-theme='dark']) .orizuru__shadow {
+    fill: #000;
+    fill-opacity: 0.34;
+  }
+
+  @media print {
+    .orizuru__fade,
+    .orizuru__body {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Hero Visual Prototypes — Sumi &amp; Washi</title>
+  <script>
+    (function () {
+      try {
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = prefersDark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ============================================================
+       Design Tokens copied verbatim from src/styles/tokens.css
+       (offline fallback font stacks mirror astro.config.mjs)
+       ============================================================ */
+    :root {
+      /* ---------- Colour - light ("day studio") ---------- */
+      --colour-paper:         #F6F1E8;
+      --colour-paper-deep:    #EFE8DB;
+      --colour-paper-raise:   #FBF8F1;
+      --colour-ink:           #26221C;
+      --colour-ink-muted:     #5C554A;
+      --colour-ink-faint:     #6E6659;
+      --colour-rule:          #DDD3C2;
+      --colour-accent:        #B3432B;
+      --colour-accent-deep:   #8E3220;
+      --colour-accent-soft:   #F0DCD2;
+      --colour-accent-2:      #5A6951;
+      --colour-accent-2-soft: #E4E8DB;
+      --colour-on-accent:     #FBF8F1;
+      --colour-logo:          #BA6E57;
+      --colour-selection:     #B3432B;
+      --colour-on-selection:  #FBF8F1;
+
+      --wash-hero-a:  rgba(179, 67, 43, 0.05);
+      --wash-hero-b:  rgba(100, 116, 90, 0.06);
+      --nav-bg:       rgba(246, 241, 232, 0.88);
+      --motif-stroke: rgba(38, 34, 28, 0.10);
+      --cast-shadow:  rgba(38, 34, 28, 0.09);
+
+      /* ---------- Typography ---------- */
+      --font-display: 'Iowan Old Style', 'Apple Garamond', 'Palatino Linotype', 'Times New Roman', serif;
+      --font-body:    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono:    'SF Mono', Menlo, Consolas, monospace;
+
+      --step--2: 0.75rem;
+      --step--1: 0.875rem;
+      --step-0:  1.0625rem;
+      --step-1:  1.25rem;
+      --step-2:  1.5rem;
+      --step-3:  1.875rem;
+      --step-4:  2.25rem;
+      --step-5:  3rem;
+
+      --leading-tight:  1.12;
+      --leading-snug:   1.32;
+      --leading-normal: 1.58;
+      --leading-loose:  1.72;
+
+      --tracking-tight: -0.02em;
+      --tracking-wide:   0.04em;
+      --tracking-caps:   0.12em;
+
+      /* ---------- Spacing ---------- */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-7: 3rem;
+      --space-8: 4rem;
+
+      /* ---------- Layout ---------- */
+      --container-wide: 1140px;
+
+      /* ---------- Radii ---------- */
+      --radius-1: 2px;
+      --radius-2: 4px;
+      --radius-3: 10px;
+      --radius-pill: 999px;
+
+      /* ---------- Motion ---------- */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --duration-fast: 160ms;
+      --duration-base: 240ms;
+      --duration-slow: 480ms;
+
+      /* ---------- Shadows ---------- */
+      --shadow-1: 0 1px 2px rgba(38, 34, 28, 0.05), 0 0 0 1px rgba(38, 34, 28, 0.03);
+      --shadow-2: 0 4px 14px rgba(38, 34, 28, 0.07), 0 0 0 1px rgba(38, 34, 28, 0.03);
+    }
+
+    [data-theme='dark'] {
+      --colour-paper:         #191D24;
+      --colour-paper-deep:    #20252E;
+      --colour-paper-raise:   #232935;
+      --colour-ink:           #EDE7DA;
+      --colour-ink-muted:     #A79E8F;
+      --colour-ink-faint:     #999283;
+      --colour-rule:          #333945;
+      --colour-accent:        #E06A4A;
+      --colour-accent-deep:   #C55537;
+      --colour-accent-soft:   #2E211D;
+      --colour-accent-2:      #8FA07E;
+      --colour-accent-2-soft: #2A3028;
+      --colour-on-accent:     #191D24;
+      --colour-logo:          #E06A4A;
+      --colour-selection:     #E06A4A;
+      --colour-on-selection:  #191D24;
+
+      --wash-hero-a:  rgba(224, 106, 74, 0.07);
+      --wash-hero-b:  rgba(143, 160, 126, 0.06);
+      --nav-bg:       rgba(25, 29, 36, 0.88);
+      --motif-stroke: rgba(237, 231, 218, 0.12);
+      --cast-shadow:  rgba(0, 0, 0, 0.34);
+
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(237, 231, 218, 0.04);
+      --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(237, 231, 218, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    html {
+      font-size: 106.25%;
+      background: var(--colour-paper);
+      color: var(--colour-ink);
+      font-family: var(--font-body);
+      line-height: var(--leading-normal);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      min-height: 100vh;
+      background: var(--colour-paper);
+      background-image:
+        radial-gradient(ellipse 60% 40% at 12% 0%, var(--wash-hero-a) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 45% at 88% 30%, var(--wash-hero-b) 0%, transparent 55%);
+      background-attachment: fixed;
+      transition: background-color var(--duration-slow) var(--ease-in-out),
+                  color var(--duration-slow) var(--ease-in-out);
+      padding-bottom: var(--space-8);
+    }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    a { color: var(--colour-accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    svg { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--colour-accent); outline-offset: 2px; border-radius: var(--radius-1); }
+
+    .container-wide {
+      width: 100%;
+      max-width: var(--container-wide);
+      margin-inline: auto;
+      padding-inline: var(--space-5);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-weight: 500;
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      color: var(--colour-accent);
+    }
+
+    /* ---------- Sticky Review Toolbar ---------- */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--colour-rule);
+    }
+    .toolbar__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      padding-block: 0.65rem;
+    }
+    .toolbar__group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+    }
+    .toolbar__label {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      color: var(--colour-ink-faint);
+      margin-right: 0.15rem;
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3em;
+      padding: 0.28rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--colour-rule);
+      background: transparent;
+      color: var(--colour-ink-muted);
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      line-height: 1.2;
+      transition: color var(--duration-fast) var(--ease-out),
+                  background-color var(--duration-fast) var(--ease-out),
+                  border-color var(--duration-fast) var(--ease-out);
+      white-space: nowrap;
+    }
+    .pill:hover {
+      color: var(--colour-ink);
+      border-color: var(--colour-ink-faint);
+    }
+    .pill[aria-pressed='true'] {
+      background: var(--colour-ink);
+      border-color: var(--colour-ink);
+      color: var(--colour-on-accent);
+    }
+    .pill--accent[aria-pressed='true'] {
+      background: var(--colour-accent);
+      border-color: var(--colour-accent);
+      color: var(--colour-on-accent);
+    }
+
+    /* ---------- Page Header ---------- */
+    .intro {
+      padding-top: var(--space-6);
+      padding-bottom: var(--space-5);
+    }
+    .intro__title {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: 300;
+      letter-spacing: var(--tracking-tight);
+      margin-top: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+    .intro__desc {
+      max-width: 66ch;
+      color: var(--colour-ink-muted);
+      font-size: 0.94rem;
+      line-height: var(--leading-loose);
+    }
+
+    /* ---------- 3-Column Comparison Grid ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-5);
+      align-items: stretch;
+    }
+    @media (max-width: 1020px) {
+      .grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin-inline: auto;
+      }
+    }
+
+    .card {
+      background: var(--colour-paper-raise);
+      border: 1px solid var(--colour-rule);
+      border-radius: var(--radius-3);
+      box-shadow: var(--shadow-1);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      transition: background-color var(--duration-slow) var(--ease-in-out),
+                  border-color var(--duration-base) var(--ease-out);
+    }
+    .card__header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .card__name {
+      font-family: var(--font-display);
+      font-size: var(--step-1);
+      font-weight: 400;
+      letter-spacing: var(--tracking-tight);
+    }
+    .card__jp {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      color: var(--colour-accent);
+      letter-spacing: 0.08em;
+    }
+    .card__stage {
+      background: var(--colour-paper);
+      border: 1px dashed var(--colour-rule);
+      border-radius: var(--radius-2);
+      padding: var(--space-3) var(--space-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 244px;
+      cursor: default;
+      transition: background-color var(--duration-slow) var(--ease-in-out);
+    }
+    .card__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: auto;
+    }
+    .card__summary {
+      font-size: 0.875rem;
+      color: var(--colour-ink-muted);
+      line-height: var(--leading-normal);
+    }
+    .card__meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--colour-ink-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--colour-rule);
+      white-space: nowrap;
+    }
+    .card__preview-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--colour-accent);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+      transition: text-decoration-color var(--duration-fast) var(--ease-out);
+    }
+    .card__preview-btn:hover {
+      text-decoration-color: var(--colour-accent);
+    }
+
+    /* ---------- Shared Figure Sizing ---------- */
+    .figure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      touch-action: pan-y;
+    }
+    .figure svg {
+      width: min(320px, 82vw);
+      height: auto;
+      overflow: visible;
+    }
+
+    /* ---------- Hero-Context Preview ---------- */
+    .hero-preview {
+      margin-top: var(--space-7);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--colour-rule);
+    }
+    .hero-preview__bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .hero-preview__box {
+      background: var(--colour-paper);
+      border: 1px solid var(--colour-rule);
+      border-radius: var(--radius-3);
+      box-shadow: var(--shadow-2);
+      padding: var(--space-7) var(--space-6);
+      transition: background-color var(--duration-slow) var(--ease-in-out);
+    }
+    .contact-hero__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-7);
+      align-items: center;
+    }
+    .contact__head { max-width: 58ch; }
+    .contact__title {
+      font-family: var(--font-display);
+      font-size: var(--step-5);
+      font-weight: 300;
+      color: var(--colour-ink);
+      margin-top: var(--space-4);
+      margin-bottom: var(--space-4);
+      letter-spacing: -0.025em;
+      line-height: var(--leading-tight);
+    }
+    .contact__lede {
+      font-size: 1.0625rem;
+      line-height: var(--leading-loose);
+      color: var(--colour-ink-muted);
+    }
+    .contact-hero__figure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 250px;
+    }
+    @media (max-width: 880px) {
+      .hero-preview__box { padding: var(--space-6) var(--space-5); }
+      .contact-hero__inner {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+    }
+
+    /* Status line */
+    .status-note {
+      margin-top: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--colour-ink-faint);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    /* Print */
+    @media print {
+      .toolbar, .hero-preview__bar { display: none; }
+      body { background: #fff; color: #1a1a1a; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" aria-label="Prototype controls">
+    <div class="container-wide toolbar__inner">
+      <div class="toolbar__group" role="group" aria-label="Theme">
+        <span class="toolbar__label">Studio</span>
+        <button class="pill" type="button" data-theme-btn="light" aria-pressed="true">Day</button>
+        <button class="pill" type="button" data-theme-btn="dark" aria-pressed="false">Night</button>
+      </div>
+
+      <div class="toolbar__group" role="group" aria-label="Simulated contact:focus channel">
+        <span class="toolbar__label">contact:focus</span>
+        <button class="pill" type="button" data-channel-btn="" aria-pressed="true">None</button>
+        <button class="pill pill--accent" type="button" data-channel-btn="email" aria-pressed="false">Email</button>
+        <button class="pill" type="button" data-channel-btn="orcid" aria-pressed="false">ORCID</button>
+        <button class="pill" type="button" data-channel-btn="google scholar" aria-pressed="false">Scholar</button>
+        <button class="pill" type="button" data-channel-btn="linkedin" aria-pressed="false">LinkedIn</button>
+        <button class="pill" type="button" data-channel-btn="github" aria-pressed="false">GitHub</button>
+        <button class="pill" type="button" data-channel-btn="researchgate" aria-pressed="false">ResearchGate</button>
+        <button class="pill" type="button" data-channel-btn="uea research portal" aria-pressed="false">UEA</button>
+      </div>
+
+      <div class="toolbar__group" role="group" aria-label="Motion">
+        <span class="toolbar__label">Motion</span>
+        <button class="pill" type="button" data-motion-btn="full" aria-pressed="true">Full</button>
+        <button class="pill" type="button" data-motion-btn="reduced" aria-pressed="false">Reduced</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <section class="intro">
+      <p class="eyebrow">Design Drafts · Contact Page</p>
+      <h1 class="intro__title">Three alternatives to ShojiScreen</h1>
+      <p class="intro__desc">
+        Standalone preview using the exact light and dark tokens from
+        <code>src/styles/tokens.css</code> and the same <code>viewBox="0 0 360 250"</code>
+        hero scale (<code>~320px</code>). Hover any figure directly or simulate a
+        <code>contact:focus</code> channel from the list below the hero. Nothing in
+        <code>src/</code> has been modified.
+      </p>
+    </section>
+
+    <section class="grid" aria-label="Concept comparison">
+      <!-- ==================== 1. FŪSHO ==================== -->
+      <article class="card">
+        <header class="card__header">
+          <h2 class="card__name">Fūsho</h2>
+          <span class="card__jp">封書 · Folded Letter</span>
+        </header>
+        <div class="card__stage" data-slot="fusho"></div>
+        <div class="card__body">
+          <p class="card__summary">
+            Angled folded-washi envelope with layered translucent planes, diagonal creases,
+            and a vermilion <em>hanko</em> seal. Hovering or focusing a channel lifts the
+            flap, eases the correspondence slip upward, and warms the seal (widest on Email).
+          </p>
+          <div class="card__meta">
+            <span>Recommended · letter</span>
+            <button class="card__preview-btn" type="button" data-select-hero="fusho">Hero preview →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== 2. KAKEHASHI ==================== -->
+      <article class="card">
+        <header class="card__header">
+          <h2 class="card__name">Kakehashi</h2>
+          <span class="card__jp">架け橋 · Arched Bridge</span>
+        </header>
+        <div class="card__stage" data-slot="kakehashi"></div>
+        <div class="card__body">
+          <p class="card__summary">
+            Sweeping <em>sumi</em> moon-bridge with seven subtle posts, tapered ink shores,
+            and a broken reflection on still water. Hover shifts the ripple origin along the
+            span; focused channels awaken their matching post and concentric water rings.
+          </p>
+          <div class="card__meta">
+            <span>Organic · bridge</span>
+            <button class="card__preview-btn" type="button" data-select-hero="kakehashi">Hero preview →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== 3. ORIZURU ==================== -->
+      <article class="card">
+        <header class="card__header">
+          <h2 class="card__name">Orizuru</h2>
+          <span class="card__jp">折り鶴 · Origami Crane</span>
+        </header>
+        <div class="card__stage" data-slot="orizuru"></div>
+        <div class="card__body">
+          <p class="card__summary">
+            Faceted paper messenger with a single vermilion inner-fold accent gliding along
+            a faint dashed arc. Gentle wing-breathe at rest; hover and focused channels lift
+            the crane forward along its path and brighten the trailing flight line.
+          </p>
+          <div class="card__meta">
+            <span>Sculptural · in flight</span>
+            <button class="card__preview-btn" type="button" data-select-hero="orizuru">Hero preview →</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== HERO-CONTEXT PREVIEW ==================== -->
+    <section class="hero-preview" aria-label="Contact hero-context preview">
+      <div class="hero-preview__bar">
+        <div class="toolbar__group" role="group" aria-label="Choose figure for hero preview">
+          <span class="toolbar__label">Hero preview</span>
+          <button class="pill pill--accent" type="button" data-hero-btn="fusho" aria-pressed="true">Fūsho</button>
+          <button class="pill" type="button" data-hero-btn="kakehashi" aria-pressed="false">Kakehashi</button>
+          <button class="pill" type="button" data-hero-btn="orizuru" aria-pressed="false">Orizuru</button>
+        </div>
+        <span class="toolbar__label">1.15fr / 0.85fr grid · Contact page copy</span>
+      </div>
+
+      <div class="hero-preview__box">
+        <div class="contact-hero__inner">
+          <header class="contact__head">
+            <p class="eyebrow">Contact</p>
+            <h2 class="contact__title">How to reach me.</h2>
+            <p class="contact__lede">
+              A consolidated list of the places I can be found online. For academic and research
+              enquiries, email is best. For consultancy, invited talks, workshops, partnerships,
+              or media and examining enquiries, see the <a href="#hero-preview" onclick="return false;">Work with me page</a>.
+              For PhD supervision enquiries specifically, please
+              <a href="#hero-preview" onclick="return false;">read the supervision page first</a>;
+              it answers the most common questions and will save us both a round of email.
+            </p>
+          </header>
+
+          <div class="contact-hero__figure" id="hero-preview" data-hero-stage></div>
+        </div>
+      </div>
+
+      <div class="status-note">
+        <span>Active theme: <strong id="status-theme">light</strong></span>
+        <span>Active channel: <strong id="status-channel">none</strong></span>
+        <span>Motion: <strong id="status-motion">full</strong></span>
+        <span>Hero figure: <strong id="status-hero">fusho</strong></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================
+       TEMPLATES (pure static SVG geometry rendered cleanly without JS)
+       ================================================================ -->
+
+  <!-- 1. FŪSHO — Folded Washi Letter & Vermilion Hanko Seal -->
+  <template id="tpl-fusho">
+    <div class="figure fusho" data-figure="fusho" aria-hidden="true">
+      <svg viewBox="0 0 360 250" width="360" height="250">
+        <defs>
+          <radialGradient class="grad-bokashi" id="__ID__-bokashi" cx="56%" cy="54%" r="52%">
+            <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.14" />
+            <stop offset="56%" stop-color="var(--colour-accent)" stop-opacity="0.045" />
+            <stop offset="100%" stop-color="var(--colour-accent)" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="__ID__-lining" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--colour-accent-2)" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="var(--colour-accent-2)" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="__ID__-shadow-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--colour-ink)" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="var(--colour-ink)" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- Warm bokashi aura behind envelope -->
+        <ellipse
+          data-fusho-glow
+          cx="188"
+          cy="144"
+          rx="138"
+          ry="88"
+          fill="url(#__ID__-bokashi)"
+          opacity="0.82"
+        />
+
+        <!-- Quiet editorial drafting ticks and baseline -->
+        <g stroke="var(--motif-stroke)" stroke-width="0.9">
+          <line x1="34" y1="224" x2="326" y2="224" stroke-dasharray="2 6" />
+          <path d="M 34 36 L 34 28 L 42 28" fill="none" />
+          <path d="M 326 36 L 326 28 L 318 28" fill="none" />
+          <line x1="180" y1="22" x2="180" y2="28" />
+        </g>
+
+        <!-- Soft cast shadow under the angled letter -->
+        <ellipse
+          data-fusho-shadow
+          cx="180"
+          cy="214"
+          rx="106"
+          ry="8.5"
+          fill="var(--cast-shadow)"
+          opacity="0.72"
+        />
+
+        <!-- Subtle floating correspondence dot/arc revealed gently on open -->
+        <g data-fusho-whisper opacity="0.22">
+          <path
+            d="M 278 88 C 296 74, 306 58, 308 42"
+            fill="none"
+            stroke="var(--colour-accent)"
+            stroke-width="1"
+            stroke-dasharray="2.5 5"
+            stroke-linecap="round"
+          />
+          <circle cx="308" cy="40" r="2" fill="var(--colour-accent)" fill-opacity="0.65" />
+        </g>
+
+        <!-- Main angled envelope assembly (hinge seam sits at local y = -56) -->
+        <g data-fusho-body transform="translate(180 148) rotate(-3.5)">
+          <!-- Upper flap BACK-FACE (visible once rotated past flat) -->
+          <g data-fusho-flap-back transform="translate(0 -56) scale(1 0)" opacity="0">
+            <path
+              d="M -100 0 L -8 62 Q 0 67.5 8 62 L 100 0 Z"
+              fill="var(--colour-paper-deep)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.15"
+              stroke-opacity="0.58"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M -90 2.5 L -6 56 Q 0 60 6 56 L 90 2.5 Z"
+              fill="url(#__ID__-lining)"
+              stroke="var(--colour-accent-2)"
+              stroke-width="0.75"
+              stroke-opacity="0.34"
+            />
+          </g>
+
+          <!-- Envelope interior back wall -->
+          <rect
+            x="-100"
+            y="-56"
+            width="200"
+            height="126"
+            rx="2.5"
+            fill="var(--colour-paper-deep)"
+            stroke="var(--colour-ink-muted)"
+            stroke-width="1.2"
+            stroke-opacity="0.52"
+          />
+          <!-- Quiet matcha inner wash along upper cavity -->
+          <rect
+            x="-99"
+            y="-55"
+            width="198"
+            height="72"
+            fill="url(#__ID__-lining)"
+            opacity="0.75"
+          />
+
+          <!-- Inner folded letter slip (rises smoothly when flap lifts) -->
+          <g data-fusho-slip transform="translate(0 -2)">
+            <rect
+              x="-82"
+              y="-48"
+              width="164"
+              height="108"
+              rx="1.5"
+              fill="var(--colour-paper-raise)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.05"
+              stroke-opacity="0.56"
+            />
+            <!-- Delicate header rule on stationery -->
+            <line
+              x1="-68"
+              y1="-33"
+              x2="68"
+              y2="-33"
+              stroke="var(--colour-accent-2)"
+              stroke-width="0.95"
+              stroke-opacity="0.55"
+            />
+            <circle cx="-68" cy="-39.5" r="2.1" fill="var(--colour-accent)" fill-opacity="0.82" />
+            <line x1="-60" y1="-39.5" x2="-30" y2="-39.5" stroke="var(--colour-ink-muted)" stroke-width="1.1" stroke-opacity="0.42" stroke-linecap="round" />
+
+            <!-- Abstract handwritten/brushed correspondence lines -->
+            <g stroke="var(--colour-ink-muted)" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.38">
+              <line x1="-66" y1="-20" x2="54" y2="-20" />
+              <line x1="-66" y1="-10" x2="62" y2="-10" />
+              <line x1="-66" y1="0" x2="36" y2="0" />
+              <line x1="-66" y1="12" x2="48" y2="12" />
+            </g>
+            <!-- Quiet vermilion closing dash -->
+            <line
+              x1="28"
+              y1="23"
+              x2="64"
+              y2="23"
+              stroke="var(--colour-accent)"
+              stroke-width="1.35"
+              stroke-opacity="0.55"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Left and right diagonal wing folds (classic folded pocket) -->
+          <polygon
+            points="-100,-56 3,8 -100,70"
+            fill="var(--colour-paper-raise)"
+            stroke="var(--colour-ink-faint)"
+            stroke-width="0.95"
+            stroke-opacity="0.42"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="100,-56 -3,8 100,70"
+            fill="var(--colour-paper-raise)"
+            stroke="var(--colour-ink-faint)"
+            stroke-width="0.95"
+            stroke-opacity="0.42"
+            stroke-linejoin="round"
+          />
+
+          <!-- Subtle inner shadow tint inside the bottom pocket crease -->
+          <polygon
+            points="-100,70 0,3 100,70"
+            fill="var(--colour-paper-deep)"
+            fill-opacity="0.35"
+          />
+          <!-- Lower front fold (rounded peak) -->
+          <path
+            d="M -100 70 L -15 7 Q 0 -3.5 15 7 L 100 70 Z"
+            fill="var(--colour-paper-raise)"
+            stroke="var(--colour-ink-muted)"
+            stroke-width="1.15"
+            stroke-opacity="0.56"
+            stroke-linejoin="round"
+          />
+          <!-- Whisper-light crease highlights on lower diagonals -->
+          <path
+            d="M -90 67 L -13 11 Q 0 2 13 11 L 90 67"
+            fill="none"
+            stroke="var(--colour-accent-2)"
+            stroke-width="0.7"
+            stroke-opacity="0.22"
+          />
+
+          <!-- Subtle contact shadow cast by upper flap onto lower pocket -->
+          <path
+            data-fusho-flap-shadow
+            d="M -96 -54 L -8 10 Q 0 16 8 10 L 96 -54 Z"
+            fill="url(#__ID__-shadow-grad)"
+            opacity="0.55"
+          />
+
+          <!-- Fine seam ribbon hint (vermilion hairline tucked beneath flap tip) -->
+          <line
+            data-fusho-seam
+            x1="-18"
+            y1="10"
+            x2="18"
+            y2="10"
+            stroke="var(--colour-accent)"
+            stroke-width="1.1"
+            stroke-opacity="0.26"
+            stroke-linecap="round"
+          />
+
+          <!-- Upper flap FRONT-FACE (hinged around seam y = -56) -->
+          <g data-fusho-flap-front transform="translate(0 -56) scale(1 1)">
+            <path
+              d="M -100 0 L -8 62 Q 0 67.5 8 62 L 100 0 Z"
+              fill="var(--colour-paper-raise)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.25"
+              stroke-opacity="0.68"
+              stroke-linejoin="round"
+            />
+            <!-- Subtle decorative double fold crease -->
+            <path
+              d="M -88 3 L -6 56.5 Q 0 60.5 6 56.5 L 88 3"
+              fill="none"
+              stroke="var(--colour-ink-faint)"
+              stroke-width="0.7"
+              stroke-opacity="0.30"
+            />
+            <!-- Tiny vermilion seal tab wafer at the flap tip -->
+            <circle
+              cx="0"
+              cy="60.5"
+              r="3.2"
+              fill="var(--colour-accent)"
+              fill-opacity="0.16"
+              stroke="var(--colour-accent)"
+              stroke-width="0.95"
+              stroke-opacity="0.58"
+            />
+          </g>
+
+          <!-- Carved vermilion Hanko (scholar's seal) anchored on lower-right corner
+               so the warm accent focal point stays visible whether sealed or open -->
+          <g data-fusho-seal transform="translate(69 42) rotate(3)">
+            <circle
+              data-fusho-seal-halo
+              cx="0"
+              cy="0"
+              r="18"
+              fill="var(--colour-accent)"
+              fill-opacity="0.06"
+            />
+            <!-- Slightly organic hand-carved square stamp -->
+            <path
+              d="M -11.5 -10.5 Q 0 -12.2 11.2 -10.8 Q 12.2 0 11 11.1 Q 0 12.1 -11.2 10.9 Q -12.3 0 -11.5 -10.5 Z"
+              fill="var(--colour-accent)"
+              fill-opacity="0.88"
+              stroke="var(--colour-accent)"
+              stroke-width="0.8"
+              stroke-opacity="0.9"
+            />
+            <!-- Minimal geometric carved glyph lines (abstract GM chop) -->
+            <g
+              fill="none"
+              stroke="var(--colour-paper-raise)"
+              stroke-width="1.15"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-opacity="0.94"
+            >
+              <path d="M -6.2 -5.4 L -6.2 5.4 L -1.8 5.4 L -1.8 0.4 L -3.9 0.4" />
+              <line x1="-6.2" y1="-5.4" x2="-1.8" y2="-5.4" />
+              <path d="M 1.4 5.4 L 1.4 -5.4 L 4 -1.4 L 6.6 -5.4 L 6.6 5.4" />
+            </g>
+          </g>
+
+          <!-- Subtle diagonal return-address hairlines on top-left front corner -->
+          <g stroke="var(--colour-ink-faint)" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.32">
+            <line x1="-84" y1="45" x2="-46" y2="45" />
+            <line x1="-84" y1="53" x2="-60" y2="53" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </template>
+
+  <!-- 2. KAKEHASHI — Arched Sumi Bridge & Rippling Reflection -->
+  <template id="tpl-kakehashi">
+    <div class="figure kakehashi" data-figure="kakehashi" aria-hidden="true">
+      <svg viewBox="0 0 360 250" width="360" height="250">
+        <defs>
+          <radialGradient id="__ID__-mist" cx="50%" cy="54%" r="48%">
+            <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.13" />
+            <stop offset="52%" stop-color="var(--colour-accent)" stop-opacity="0.04" />
+            <stop offset="100%" stop-color="var(--colour-accent)" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="__ID__-water-wash" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--colour-accent-2)" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="var(--colour-accent-2)" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id="__ID__-water-clip">
+            <rect x="20" y="150" width="320" height="90" />
+          </clipPath>
+        </defs>
+
+        <!-- Soft mist / bokashi glow behind the bridge crest (no hard sun circle) -->
+        <ellipse
+          data-bridge-glow
+          cx="180"
+          cy="126"
+          rx="126"
+          ry="74"
+          fill="url(#__ID__-mist)"
+          opacity="0.78"
+        />
+
+        <!-- Quiet atmospheric water-wash plane below horizon -->
+        <rect x="30" y="148" width="300" height="68" fill="url(#__ID__-water-wash)" />
+
+        <!-- Subtle drafting ticks -->
+        <g stroke="var(--motif-stroke)" stroke-width="0.9">
+          <line x1="180" y1="24" x2="180" y2="31" />
+          <line x1="30" y1="142" x2="30" y2="148" />
+          <line x1="330" y1="142" x2="330" y2="148" />
+        </g>
+
+        <!-- Faint dashed water horizon line -->
+        <line
+          x1="28"
+          y1="148"
+          x2="332"
+          y2="148"
+          stroke="var(--colour-ink-faint)"
+          stroke-width="0.95"
+          stroke-opacity="0.34"
+          stroke-dasharray="2.5 6"
+        />
+
+        <!-- Mirrored reflection below waterline (clipped + softly broken by water sheen) -->
+        <g clip-path="url(#__ID__-water-clip)" data-bridge-reflection opacity="0.46">
+          <g transform="translate(0 296) scale(1 -1)">
+            <!-- Reflected structural arch -->
+            <path
+              d="M 94 148 Q 180 42 266 148"
+              fill="none"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="5.2"
+              stroke-opacity="0.34"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 92 140 Q 180 20 268 140"
+              fill="none"
+              stroke="var(--colour-accent-2)"
+              stroke-width="1.5"
+              stroke-opacity="0.46"
+              stroke-linecap="round"
+            />
+            <!-- Reflected vermilion crest arc (exact handrail sub-arc) -->
+            <path
+              data-bridge-crest-refl
+              d="M 150.1 86.9 Q 180 73.1 209.9 86.9"
+              fill="none"
+              stroke="var(--colour-accent)"
+              stroke-width="2.4"
+              stroke-opacity="0.58"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Delicate paper-coloured horizontal shimmer cuts breaking the reflection -->
+          <g data-bridge-shimmer fill="var(--colour-paper)" fill-opacity="0.72">
+            <rect x="82" y="158" width="196" height="2.4" rx="1.2" />
+            <rect x="96" y="170" width="168" height="2.8" rx="1.4" />
+            <rect x="108" y="183" width="144" height="3.2" rx="1.6" />
+            <rect x="122" y="196" width="116" height="3.4" rx="1.7" />
+            <rect x="136" y="209" width="88" height="3.6" rx="1.8" />
+          </g>
+        </g>
+
+        <!-- Concentric flattened ripples radiating beneath the arch -->
+        <g data-bridge-ripples fill="none" stroke-linecap="round">
+          <ellipse data-ripple="0" cx="180" cy="172" rx="28" ry="4.8" stroke="var(--colour-accent)" stroke-width="1.15" stroke-opacity="0.52" />
+          <ellipse data-ripple="1" cx="180" cy="172" rx="54" ry="8.4" stroke="var(--colour-ink-muted)" stroke-width="0.95" stroke-opacity="0.28" />
+          <ellipse data-ripple="2" cx="180" cy="172" rx="82" ry="12" stroke="var(--colour-accent-2)" stroke-width="0.85" stroke-opacity="0.20" />
+        </g>
+
+        <!-- Tapered left & right shore abutments (organic brush strokes) -->
+        <path
+          d="M 28 148.5 Q 56 139.5 88 141.5 Q 100 142.8 110 148.5 Z"
+          fill="var(--colour-ink-muted)"
+          fill-opacity="0.16"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.05"
+          stroke-opacity="0.46"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 250 148.5 Q 262 143 276 141.8 Q 304 140.5 332 148.5 Z"
+          fill="var(--colour-ink-muted)"
+          fill-opacity="0.13"
+          stroke="var(--colour-ink-muted)"
+          stroke-width="1.05"
+          stroke-opacity="0.42"
+          stroke-linejoin="round"
+        />
+
+        <!-- Main arched bridge (taiko-bashi) -->
+        <g class="kakehashi__arch">
+          <!-- Subtle filled deck fascia between rail curve and underside arch -->
+          <path
+            d="M 94 148 Q 180 42 266 148 L 256 148 Q 180 56 104 148 Z"
+            fill="var(--colour-paper-raise)"
+            fill-opacity="0.94"
+            stroke="none"
+          />
+
+          <!-- Soft matcha underside soffit curve -->
+          <path
+            d="M 104 148 Q 180 56 256 148"
+            fill="none"
+            stroke="var(--colour-accent-2)"
+            stroke-width="1.6"
+            stroke-opacity="0.72"
+            stroke-linecap="round"
+          />
+
+          <!-- Primary structural deck curve -->
+          <path
+            d="M 94 148 Q 180 42 266 148"
+            fill="none"
+            stroke="var(--colour-ink-muted)"
+            stroke-width="3.6"
+            stroke-opacity="0.82"
+            stroke-linecap="round"
+          />
+
+          <!-- Seven vertical balustrade posts (exact deck → handrail Bézier points) -->
+          <g data-bridge-posts stroke-linecap="round">
+            <line data-post="0" x1="120" y1="120.8" x2="120" y2="107.9" stroke="var(--colour-ink-muted)" stroke-width="1.2" stroke-opacity="0.58" />
+            <line data-post="1" x1="140" y1="106.5" x2="140" y2="92.4" stroke="var(--colour-ink-muted)" stroke-width="1.2" stroke-opacity="0.58" />
+            <line data-post="2" x1="160" y1="97.9" x2="160" y2="83.1" stroke="var(--colour-ink-muted)" stroke-width="1.2" stroke-opacity="0.58" />
+            <line data-post="3" x1="180" y1="95.0" x2="180" y2="80.0" stroke="var(--colour-accent)" stroke-width="1.4" stroke-opacity="0.78" />
+            <line data-post="4" x1="200" y1="97.9" x2="200" y2="83.1" stroke="var(--colour-ink-muted)" stroke-width="1.2" stroke-opacity="0.58" />
+            <line data-post="5" x1="220" y1="106.5" x2="220" y2="92.4" stroke="var(--colour-ink-muted)" stroke-width="1.2" stroke-opacity="0.58" />
+            <line data-post="6" x1="240" y1="120.8" x2="240" y2="107.9" stroke="var(--colour-ink-muted)" stroke-width="1.2" stroke-opacity="0.58" />
+          </g>
+
+          <!-- Delicate outer handrail curve -->
+          <path
+            d="M 92 140 Q 180 20 268 140"
+            fill="none"
+            stroke="var(--colour-ink-muted)"
+            stroke-width="1.55"
+            stroke-opacity="0.72"
+            stroke-linecap="round"
+          />
+
+          <!-- Vermilion crest brushstroke accent hugging handrail [t=0.33..0.67] -->
+          <path
+            data-bridge-crest
+            d="M 150.1 86.9 Q 180 73.1 209.9 86.9"
+            fill="none"
+            stroke="var(--colour-accent)"
+            stroke-width="2.6"
+            stroke-opacity="0.9"
+            stroke-linecap="round"
+          />
+
+          <!-- Tiny giboshi finial dots along the crest posts -->
+          <circle data-post-dot="0" cx="120" cy="106.6" r="1.55" fill="var(--colour-ink-muted)" fill-opacity="0.6" />
+          <circle data-post-dot="1" cx="140" cy="91.1" r="1.55" fill="var(--colour-ink-muted)" fill-opacity="0.6" />
+          <circle data-post-dot="2" cx="160" cy="81.8" r="1.55" fill="var(--colour-ink-muted)" fill-opacity="0.6" />
+          <circle data-post-dot="3" cx="180" cy="78.6" r="2.2" fill="var(--colour-accent)" fill-opacity="0.92" />
+          <circle data-post-dot="4" cx="200" cy="81.8" r="1.55" fill="var(--colour-ink-muted)" fill-opacity="0.6" />
+          <circle data-post-dot="5" cx="220" cy="91.1" r="1.55" fill="var(--colour-ink-muted)" fill-opacity="0.6" />
+          <circle data-post-dot="6" cx="240" cy="106.6" r="1.55" fill="var(--colour-ink-muted)" fill-opacity="0.6" />
+
+          <!-- Subtle floating water-light beacon dot directly below active post -->
+          <circle
+            data-bridge-beacon
+            cx="180"
+            cy="172"
+            r="2.4"
+            fill="var(--colour-accent)"
+            fill-opacity="0.72"
+          />
+        </g>
+
+        <!-- Minimal flanking horizontal water wisps -->
+        <g stroke="var(--colour-ink-faint)" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.22">
+          <line x1="46" y1="166" x2="78" y2="166" />
+          <line x1="278" y1="163" x2="314" y2="163" />
+          <line x1="60" y1="186" x2="86" y2="186" />
+          <line x1="272" y1="190" x2="300" y2="190" />
+        </g>
+      </svg>
+    </div>
+  </template>
+
+  <!-- 3. ORIZURU — Minimal Faceted Origami Messenger Crane -->
+  <template id="tpl-orizuru">
+    <div class="figure orizuru" data-figure="orizuru" aria-hidden="true">
+      <svg viewBox="0 0 360 250" width="360" height="250">
+        <defs>
+          <radialGradient id="__ID__-halo" cx="54%" cy="46%" r="50%">
+            <stop offset="0%" stop-color="var(--colour-accent)" stop-opacity="0.13" />
+            <stop offset="56%" stop-color="var(--colour-accent-2)" stop-opacity="0.045" />
+            <stop offset="100%" stop-color="var(--colour-accent-2)" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Atmospheric bokashi halo behind the soaring crane -->
+        <ellipse
+          data-crane-glow
+          cx="188"
+          cy="118"
+          rx="128"
+          ry="82"
+          fill="url(#__ID__-halo)"
+          opacity="0.82"
+        />
+
+        <!-- Quiet dashed horizon & vertical calibration tick -->
+        <g stroke="var(--motif-stroke)" stroke-width="0.9">
+          <line x1="34" y1="216" x2="326" y2="216" stroke-dasharray="2 6" />
+          <line x1="34" y1="210" x2="34" y2="222" />
+          <line x1="326" y1="210" x2="326" y2="222" />
+        </g>
+
+        <!-- Calligraphic flight trajectory arc -->
+        <path
+          data-crane-trail
+          d="M 42 198 C 82 188, 108 172, 128 156 M 274 78 C 292 66, 308 56, 326 48"
+          fill="none"
+          stroke="var(--colour-accent)"
+          stroke-width="1.25"
+          stroke-dasharray="3.5 5.5"
+          stroke-opacity="0.42"
+          stroke-linecap="round"
+        />
+        <!-- Delicate trailing ink specks behind the tail -->
+        <g data-crane-specks fill="var(--colour-accent)" fill-opacity="0.45">
+          <circle cx="62" cy="191" r="1.4" />
+          <circle cx="80" cy="184" r="1.8" />
+          <circle cx="101" cy="175" r="1.2" />
+        </g>
+
+        <!-- Subtle destination dot on the upper-right flight margin -->
+        <circle
+          data-crane-dest
+          cx="326"
+          cy="48"
+          r="2.6"
+          fill="none"
+          stroke="var(--colour-accent)"
+          stroke-width="1.1"
+          stroke-opacity="0.46"
+        />
+
+        <!-- Soft cast shadow below gliding crane -->
+        <ellipse
+          data-crane-shadow
+          cx="182"
+          cy="216"
+          rx="58"
+          ry="5.5"
+          fill="var(--cast-shadow)"
+          opacity="0.62"
+        />
+
+        <!-- Origami crane assembly -->
+        <g data-crane-body transform="translate(0 0)">
+          <!-- Far wing (pivots slightly behind near wing for paper depth) -->
+          <g data-crane-wing-far transform="translate(182 126) rotate(0) translate(-182 -126)">
+            <polygon
+              points="196,120 174,126 196,46"
+              fill="var(--colour-accent-2-soft)"
+              stroke="var(--colour-accent-2)"
+              stroke-width="1.15"
+              stroke-opacity="0.78"
+              stroke-linejoin="round"
+            />
+            <polygon
+              points="174,126 154,128 196,46"
+              fill="var(--colour-paper-deep)"
+              stroke="var(--colour-accent-2)"
+              stroke-width="1.05"
+              stroke-opacity="0.6"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Tail planes (sweeping crisply upward-left) -->
+          <g class="orizuru__tail">
+            <polygon
+              points="156,127 142,146 84,88"
+              fill="var(--colour-paper-raise)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.1"
+              stroke-opacity="0.62"
+              stroke-linejoin="round"
+            />
+            <polygon
+              points="142,146 150,136 84,88"
+              fill="var(--colour-paper-deep)"
+              stroke="var(--colour-ink-faint)"
+              stroke-width="0.9"
+              stroke-opacity="0.45"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Slender folded neck & head/beak -->
+          <g class="orizuru__neck">
+            <polygon
+              points="214,132 198,118 248,74"
+              fill="var(--colour-paper-raise)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.15"
+              stroke-opacity="0.68"
+              stroke-linejoin="round"
+            />
+            <polygon
+              points="214,132 238,88 248,74"
+              fill="var(--colour-paper-deep)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.05"
+              stroke-opacity="0.54"
+              stroke-linejoin="round"
+            />
+            <!-- Crisp folded origami head & downward-angled beak -->
+            <polygon
+              points="248,74 236,80 245,91 279,86"
+              fill="var(--colour-paper-raise)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.15"
+              stroke-opacity="0.72"
+              stroke-linejoin="round"
+            />
+            <!-- Subtle vermilion ridge line along crest to beak -->
+            <line
+              x1="248"
+              y1="74"
+              x2="279"
+              y2="86"
+              stroke="var(--colour-accent)"
+              stroke-width="1.35"
+              stroke-opacity="0.78"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Central folded body diamond (keel) -->
+          <g class="orizuru__core">
+            <polygon
+              points="142,146 178,162 192,132 156,127"
+              fill="var(--colour-paper-deep)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.15"
+              stroke-opacity="0.62"
+              stroke-linejoin="round"
+            />
+            <!-- Single vermilion inner-fold accent facet -->
+            <polygon
+              data-crane-accent
+              points="178,162 214,132 192,132"
+              fill="var(--colour-accent)"
+              fill-opacity="0.82"
+              stroke="var(--colour-accent)"
+              stroke-width="1"
+              stroke-opacity="0.9"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Near wing (dominant crisp foreground paper plane) -->
+          <g data-crane-wing-near transform="translate(178 134) rotate(0) translate(-178 -134)">
+            <polygon
+              points="206,130 180,136 138,54"
+              fill="var(--colour-paper-raise)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.25"
+              stroke-opacity="0.76"
+              stroke-linejoin="round"
+            />
+            <polygon
+              points="180,136 144,144 138,54"
+              fill="var(--colour-paper-deep)"
+              stroke="var(--colour-ink-muted)"
+              stroke-width="1.1"
+              stroke-opacity="0.58"
+              stroke-linejoin="round"
+            />
+            <!-- Delicate interior fold highlight -->
+            <line
+              x1="138"
+              y1="54"
+              x2="180"
+              y2="136"
+              stroke="var(--colour-accent)"
+              stroke-width="0.9"
+              stroke-opacity="0.34"
+              stroke-linecap="round"
+            />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </template>
+
+  <script>
+    (function () {
+      const CHANNEL_WEIGHT = {
+        '': 0,
+        email: 1,
+        orcid: 0.56,
+        'google scholar': 0.48,
+        linkedin: 0.46,
+        github: 0.52,
+        researchgate: 0.42,
+        'uea research portal': 0.44,
+      };
+      const CHANNEL_POST = {
+        email: 3,
+        orcid: 0,
+        'google scholar': 1,
+        linkedin: 2,
+        github: 4,
+        researchgate: 5,
+        'uea research portal': 6,
+      };
+      const POST_X = [120, 140, 160, 180, 200, 220, 240];
+
+      // Global interactive state (declared before controllers mount to avoid TDZ)
+      let activeChannel = '';
+      let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let heroController = null;
+      let activeHero = 'fusho';
+
+      let uid = 0;
+      function mountTemplate(name, container) {
+        const tpl = document.getElementById(`tpl-${name}`);
+        if (!tpl || !container) return null;
+        uid += 1;
+        const prefix = `${name}-${uid}`;
+        const html = tpl.innerHTML.replace(/__ID__/g, prefix);
+        container.innerHTML = html;
+        return container.firstElementChild;
+      }
+
+      // Mount side-by-side cards
+      const controllers = [];
+      ['fusho', 'kakehashi', 'orizuru'].forEach((name) => {
+        const slot = document.querySelector(`[data-slot="${name}"]`);
+        const root = mountTemplate(name, slot);
+        if (root) controllers.push(createController(name, root));
+      });
+
+      // Hero-context preview stage (swappable)
+      const heroStage = document.querySelector('[data-hero-stage]');
+
+      function setHeroFigure(name) {
+        activeHero = name;
+        if (heroController) {
+          heroController.destroy();
+          heroController = null;
+        }
+        const root = mountTemplate(name, heroStage);
+        if (root) {
+          heroController = createController(name, root);
+          heroController.setChannel(activeChannel);
+          heroController.setReduced(reducedMotion);
+        }
+        document.querySelectorAll('[data-hero-btn]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.heroBtn === name));
+        });
+        const statusHero = document.getElementById('status-hero');
+        if (statusHero) statusHero.textContent = name;
+      }
+
+      function syncMotionButtons() {
+        document.querySelectorAll('[data-motion-btn]').forEach((btn) => {
+          const isReduced = btn.dataset.motionBtn === 'reduced';
+          btn.setAttribute('aria-pressed', String(isReduced === reducedMotion));
+        });
+        const statusMotion = document.getElementById('status-motion');
+        if (statusMotion) statusMotion.textContent = reducedMotion ? 'reduced' : 'full';
+      }
+
+      function syncThemeButtons() {
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.themeBtn === theme));
+        });
+        const statusTheme = document.getElementById('status-theme');
+        if (statusTheme) statusTheme.textContent = theme;
+      }
+
+      function syncChannelButtons() {
+        document.querySelectorAll('[data-channel-btn]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.channelBtn === activeChannel));
+        });
+        const statusChannel = document.getElementById('status-channel');
+        if (statusChannel) statusChannel.textContent = activeChannel || 'none';
+      }
+
+      // Wire toolbar controls
+      document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.documentElement.dataset.theme = btn.dataset.themeBtn;
+          syncThemeButtons();
+        });
+      });
+
+      document.querySelectorAll('[data-channel-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const channel = btn.dataset.channelBtn || null;
+          activeChannel = channel || '';
+          syncChannelButtons();
+          window.dispatchEvent(new CustomEvent('contact:focus', { detail: { channel } }));
+        });
+      });
+
+      document.querySelectorAll('[data-motion-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          reducedMotion = btn.dataset.motionBtn === 'reduced';
+          syncMotionButtons();
+          controllers.forEach((c) => c.setReduced(reducedMotion));
+          if (heroController) heroController.setReduced(reducedMotion);
+        });
+      });
+
+      document.querySelectorAll('[data-hero-btn], [data-select-hero]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.heroBtn || btn.dataset.selectHero;
+          setHeroFigure(target);
+          if (btn.hasAttribute('data-select-hero')) {
+            document.querySelector('.hero-preview')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      window.addEventListener('contact:focus', (evt) => {
+        const ch = (evt.detail && evt.detail.channel ? String(evt.detail.channel) : '').toLowerCase();
+        controllers.forEach((c) => c.setChannel(ch));
+        if (heroController) heroController.setChannel(ch);
+      });
+
+      // Initialize UI state
+      setHeroFigure('fusho');
+      syncThemeButtons();
+      syncChannelButtons();
+      syncMotionButtons();
+
+      // ================================================================
+      // Figure Controllers (shared lifecycle, crisp reduced-motion snap)
+      // ================================================================
+      function createController(kind, root) {
+        const svg = root.querySelector('svg');
+        let pointerActive = false;
+        let pointerX = 180;
+        let pointerY = 125;
+        let channel = '';
+        let reduced = reducedMotion;
+        let t = 0;
+        let frame = 0;
+        let destroyed = false;
+
+        // Per-kind state
+        let openAmt = 0;
+        let hoverAmt = 0;
+        let rippleX = 180;
+        let glideAmt = 0;
+        let tiltAmt = 0;
+
+        const onMove = (e) => {
+          const rect = svg.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          pointerX = ((e.clientX - rect.left) / rect.width) * 360;
+          pointerY = ((e.clientY - rect.top) / rect.height) * 250;
+          pointerActive = true;
+        };
+        const onLeave = () => {
+          pointerActive = false;
+        };
+        const onVis = () => syncLoop();
+
+        root.addEventListener('pointermove', onMove);
+        root.addEventListener('pointerleave', onLeave);
+        document.addEventListener('visibilitychange', onVis);
+
+        const q = (sel) => root.querySelector(sel);
+        const qa = (sel) => Array.from(root.querySelectorAll(sel));
+
+        function applyFusho(amount, breath) {
+          const flapFront = q('[data-fusho-flap-front]');
+          const flapBack = q('[data-fusho-flap-back]');
+          const flapShadow = q('[data-fusho-flap-shadow]');
+          const slip = q('[data-fusho-slip]');
+          const body = q('[data-fusho-body]');
+          const glow = q('[data-fusho-glow]');
+          const shadow = q('[data-fusho-shadow]');
+          const sealHalo = q('[data-fusho-seal-halo]');
+          const whisper = q('[data-fusho-whisper]');
+          const seam = q('[data-fusho-seam]');
+
+          // Hinge angle: 0° (closed down) -> 140° (open upward)
+          const deg = amount * 140;
+          const sy = Math.cos((deg * Math.PI) / 180);
+
+          if (sy >= 0) {
+            if (flapFront) {
+              flapFront.setAttribute('transform', `translate(0 -56) scale(1 ${sy.toFixed(4)})`);
+              flapFront.setAttribute('opacity', '1');
+            }
+            if (flapBack) {
+              flapBack.setAttribute('transform', 'translate(0 -56) scale(1 0)');
+              flapBack.setAttribute('opacity', '0');
+            }
+          } else {
+            if (flapFront) {
+              flapFront.setAttribute('transform', 'translate(0 -56) scale(1 0)');
+              flapFront.setAttribute('opacity', '0');
+            }
+            if (flapBack) {
+              // Negative scaleY folds upward above seam y=-56
+              flapBack.setAttribute('transform', `translate(0 -56) scale(1 ${sy.toFixed(4)})`);
+              flapBack.setAttribute('opacity', '1');
+            }
+          }
+
+          if (flapShadow) {
+            flapShadow.setAttribute('opacity', Math.max(0, 0.55 * (1 - amount * 1.45)).toFixed(3));
+          }
+          if (seam) {
+            seam.setAttribute('stroke-opacity', (0.26 + amount * 0.44).toFixed(3));
+          }
+
+          // Inner correspondence slip slides gently upward once flap starts opening
+          const slipLift = Math.max(0, amount - 0.14) / 0.86;
+          const slipY = -2 - slipLift * 36;
+          if (slip) slip.setAttribute('transform', `translate(0 ${slipY.toFixed(2)})`);
+
+          // Delicate overall tilt & lift
+          const liftY = 148 - amount * 3.5 + breath * 1.6;
+          const rot = -3.5 + amount * 1.6;
+          if (body) body.setAttribute('transform', `translate(180 ${liftY.toFixed(2)}) rotate(${rot.toFixed(2)})`);
+          if (shadow) {
+            shadow.setAttribute('rx', (106 - amount * 6).toFixed(1));
+            shadow.setAttribute('opacity', (0.72 - amount * 0.18).toFixed(3));
+          }
+          if (glow) glow.setAttribute('opacity', Math.min(1, 0.82 + breath * 0.04 + amount * 0.18).toFixed(3));
+          if (sealHalo) {
+            sealHalo.setAttribute('r', (18 + amount * 7 + breath * 1.2).toFixed(2));
+            sealHalo.setAttribute('fill-opacity', (0.06 + amount * 0.13).toFixed(3));
+          }
+          if (whisper) whisper.setAttribute('opacity', (0.18 + amount * 0.72).toFixed(3));
+        }
+
+        function applyKakehashi(amount, rxOrigin, phase, isStatic) {
+          const glow = q('[data-bridge-glow]');
+          const reflection = q('[data-bridge-reflection]');
+          const crest = q('[data-bridge-crest]');
+          const crestRefl = q('[data-bridge-crest-refl]');
+          const beacon = q('[data-bridge-beacon]');
+          const ripples = qa('[data-ripple]');
+          const shimmers = qa('[data-bridge-shimmer] rect');
+          const posts = qa('[data-post]');
+          const dots = qa('[data-post-dot]');
+
+          const activeIdx = channel && channel in CHANNEL_POST ? CHANNEL_POST[channel] : 3;
+
+          posts.forEach((p, idx) => {
+            const isActive = (channel || amount > 0.2) && idx === activeIdx;
+            p.setAttribute('stroke', isActive ? 'var(--colour-accent)' : 'var(--colour-ink-muted)');
+            p.setAttribute('stroke-opacity', isActive ? (0.78 + amount * 0.2).toFixed(2) : (0.52 + amount * 0.1).toFixed(2));
+            p.setAttribute('stroke-width', isActive ? (1.4 + amount * 0.45).toFixed(2) : '1.15');
+          });
+          dots.forEach((d, idx) => {
+            const isActive = (channel || amount > 0.2) && idx === activeIdx;
+            d.setAttribute('fill', isActive ? 'var(--colour-accent)' : 'var(--colour-ink-muted)');
+            d.setAttribute('r', isActive ? (2.2 + amount * 0.9).toFixed(2) : '1.55');
+            d.setAttribute('fill-opacity', isActive ? '0.96' : '0.58');
+          });
+
+          if (crest) {
+            crest.setAttribute('stroke-width', (2.4 + amount * 0.85).toFixed(2));
+            crest.setAttribute('stroke-opacity', Math.min(1, 0.82 + amount * 0.18).toFixed(3));
+          }
+          if (crestRefl) {
+            crestRefl.setAttribute('stroke-opacity', Math.min(0.95, 0.45 + amount * 0.45).toFixed(3));
+          }
+          if (glow) {
+            glow.setAttribute('opacity', Math.min(1, 0.76 + amount * 0.22 + (isStatic ? 0 : Math.sin(phase * 0.8) * 0.04)).toFixed(3));
+          }
+          if (reflection) {
+            reflection.setAttribute('opacity', Math.min(0.76, 0.44 + amount * 0.24).toFixed(3));
+          }
+          if (beacon) {
+            beacon.setAttribute('cx', rxOrigin.toFixed(1));
+            beacon.setAttribute('r', (2.2 + amount * 1.4).toFixed(2));
+            beacon.setAttribute('fill-opacity', Math.min(1, 0.52 + amount * 0.42).toFixed(3));
+          }
+
+          ripples.forEach((el, idx) => {
+            const prog = isStatic ? idx / ripples.length : ((phase * (0.28 + amount * 0.22)) + idx / ripples.length) % 1;
+            const minRx = 18;
+            const maxRx = 86 + amount * 28;
+            const rx = minRx + prog * (maxRx - minRx);
+            const ry = rx * 0.155;
+            const baseOp = idx === 0 ? 0.56 : 0.42;
+            const op = Math.sin(prog * Math.PI) * (baseOp + amount * 0.28);
+            el.setAttribute('cx', rxOrigin.toFixed(1));
+            el.setAttribute('cy', (172 + (idx % 2) * 0.6).toFixed(1));
+            el.setAttribute('rx', rx.toFixed(1));
+            el.setAttribute('ry', ry.toFixed(2));
+            el.setAttribute('stroke-opacity', Math.max(0.04, op).toFixed(3));
+          });
+
+          if (!isStatic) {
+            shimmers.forEach((rect, idx) => {
+              const drift = Math.sin(phase * (1.1 + idx * 0.12) + idx * 1.4) * (2.4 + amount * 2.2);
+              const baseX = [82, 96, 108, 122, 136][idx];
+              rect.setAttribute('x', (baseX + drift).toFixed(1));
+            });
+          } else {
+            shimmers.forEach((rect, idx) => {
+              rect.setAttribute('x', String([82, 96, 108, 122, 136][idx]));
+            });
+          }
+        }
+
+        function applyOrizuru(amount, bob, wingPhase, tilt) {
+          const body = q('[data-crane-body]');
+          const wingNear = q('[data-crane-wing-near]');
+          const wingFar = q('[data-crane-wing-far]');
+          const trail = q('[data-crane-trail]');
+          const specks = q('[data-crane-specks]');
+          const dest = q('[data-crane-dest]');
+          const glow = q('[data-crane-glow]');
+          const shadow = q('[data-crane-shadow]');
+          const accent = q('[data-crane-accent]');
+
+          const tx = amount * 16;
+          const ty = -amount * 11 + bob;
+          const rot = -amount * 3.5 + tilt;
+          if (body) {
+            body.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) rotate(${rot.toFixed(2)} 184 128)`);
+          }
+
+          // Opposite-phase calm paper wing-breathe
+          const nearRot = wingPhase * (4.5 + amount * 5.2);
+          const nearSy = 1 - Math.abs(wingPhase) * 0.045 + amount * 0.02;
+          const farRot = -wingPhase * (3.8 + amount * 4.5);
+          const farSy = 1 + wingPhase * 0.035;
+          if (wingNear) {
+            wingNear.setAttribute('transform', `translate(178 134) rotate(${nearRot.toFixed(2)}) scale(1 ${nearSy.toFixed(3)}) translate(-178 -134)`);
+          }
+          if (wingFar) {
+            wingFar.setAttribute('transform', `translate(182 126) rotate(${farRot.toFixed(2)}) scale(1 ${farSy.toFixed(3)}) translate(-182 -126)`);
+          }
+
+          if (trail) trail.setAttribute('stroke-opacity', Math.min(0.95, 0.42 + amount * 0.45).toFixed(3));
+          if (specks) specks.setAttribute('fill-opacity', Math.min(0.92, 0.45 + amount * 0.4).toFixed(3));
+          if (dest) {
+            dest.setAttribute('r', (2.6 + amount * 1.8).toFixed(2));
+            dest.setAttribute('stroke-opacity', Math.min(0.95, 0.46 + amount * 0.46).toFixed(3));
+          }
+          if (glow) glow.setAttribute('opacity', Math.min(1, 0.8 + amount * 0.2).toFixed(3));
+          if (accent) accent.setAttribute('fill-opacity', Math.min(0.98, 0.82 + amount * 0.14).toFixed(3));
+          if (shadow) {
+            shadow.setAttribute('cx', (182 + tx * 0.65).toFixed(1));
+            shadow.setAttribute('rx', (58 - amount * 8).toFixed(1));
+            shadow.setAttribute('opacity', Math.max(0.28, 0.62 - amount * 0.22).toFixed(3));
+          }
+        }
+
+        function renderStatic() {
+          const w = CHANNEL_WEIGHT[channel] || 0;
+          if (kind === 'fusho') {
+            applyFusho(w, 0);
+          } else if (kind === 'kakehashi') {
+            const x = channel && channel in CHANNEL_POST ? POST_X[CHANNEL_POST[channel]] : 180;
+            applyKakehashi(w, x, 0, true);
+          } else if (kind === 'orizuru') {
+            applyOrizuru(w, 0, 0, 0);
+          }
+        }
+
+        function tick() {
+          if (destroyed || reduced || document.hidden) {
+            frame = 0;
+            return;
+          }
+          t += 0.016;
+          const focusW = CHANNEL_WEIGHT[channel] || 0;
+          const targetHover = pointerActive ? 1 : 0;
+          hoverAmt += (targetHover - hoverAmt) * 0.085;
+
+          if (kind === 'fusho') {
+            const targetOpen = Math.max(focusW, hoverAmt * (0.68 + Math.min(0.32, Math.max(0, (pointerY < 160 ? 0.32 : 0.14)))));
+            openAmt += (targetOpen - openAmt) * 0.09;
+            applyFusho(openAmt, Math.sin(t * 0.9));
+          } else if (kind === 'kakehashi') {
+            const targetAmt = Math.max(focusW, hoverAmt * 0.9);
+            openAmt += (targetAmt - openAmt) * 0.09;
+            const targetX = pointerActive
+              ? Math.max(118, Math.min(242, pointerX))
+              : channel && channel in CHANNEL_POST
+                ? POST_X[CHANNEL_POST[channel]]
+                : 180;
+            rippleX += (targetX - rippleX) * 0.085;
+            applyKakehashi(openAmt, rippleX, t, false);
+          } else if (kind === 'orizuru') {
+            const targetGlide = Math.max(focusW, hoverAmt * 0.92);
+            glideAmt += (targetGlide - glideAmt) * 0.08;
+            const targetTilt = pointerActive ? ((pointerY - 125) / 125) * 4 : 0;
+            tiltAmt += (targetTilt - tiltAmt) * 0.08;
+            const bob = Math.sin(t * 1.15) * (3.2 + glideAmt * 1.6);
+            const wingPhase = Math.sin(t * (1.55 + glideAmt * 0.55));
+            applyOrizuru(glideAmt, bob, wingPhase, tiltAmt);
+          }
+
+          frame = requestAnimationFrame(tick);
+        }
+
+        function syncLoop() {
+          if (destroyed) return;
+          if (reduced || document.hidden) {
+            if (frame) {
+              cancelAnimationFrame(frame);
+              frame = 0;
+            }
+            if (reduced) renderStatic();
+            return;
+          }
+          if (!frame) frame = requestAnimationFrame(tick);
+        }
+
+        renderStatic();
+        syncLoop();
+
+        return {
+          setChannel(next) {
+            channel = next || '';
+            if (reduced) renderStatic();
+          },
+          setReduced(next) {
+            reduced = !!next;
+            if (reduced) {
+              openAmt = CHANNEL_WEIGHT[channel] || 0;
+              glideAmt = openAmt;
+              rippleX = channel && channel in CHANNEL_POST ? POST_X[CHANNEL_POST[channel]] : 180;
+            }
+            syncLoop();
+          },
+          destroy() {
+            destroyed = true;
+            if (frame) cancelAnimationFrame(frame);
+            root.removeEventListener('pointermove', onMove);
+            root.removeEventListener('pointerleave', onLeave);
+            document.removeEventListener('visibilitychange', onVis);
+          },
+        };
+      }
+    })();
+  </script>
+</body>
+</html>
